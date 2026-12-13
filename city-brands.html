@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Select TV Brand | NO.1 TV REPAIR IN NOIDA</title>
+
+    <!-- Tailwind CSS & Theme Config -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        theme: {
+                            900: '#051F20',
+                            800: '#0B2B26',
+                            700: '#163832',
+                            600: '#235347',
+                            300: '#8EB69B',
+                            100: '#DAF1DE',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="seo-meta.js" defer></script>
+
+    <style>
+        body {
+            background: #f6faf7;
+            color: #10241a;
+            overflow-x: hidden;
+            line-height: 1.5;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e1ede4;
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+
+        .nav-inner {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+        }
+
+        .brand-logo img {
+            height: 40px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-text strong {
+            font-size: 17px;
+            font-weight: 800;
+            color: #10241a;
+        }
+
+        .brand-text span {
+            font-size: 10px;
+            font-weight: 700;
+            color: #4a6657;
+            letter-spacing: 0.09em;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1d3629;
+        }
+
+        .nav-links a:hover {
+            color: #16a34a;
+        }
+
+        .nav-call-btn {
+            background: #112d20;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 9px 18px;
+            border-radius: 999px;
+        }
+
+        .hero-banner {
+            background: linear-gradient(160deg, #102b1e 0%, #173d2b 100%);
+            color: #ffffff;
+            text-align: center;
+            padding: 52px 20px 88px;
+            border-bottom-left-radius: 50% 34px;
+            border-bottom-right-radius: 50% 34px;
+        }
+
+        .breadcrumb {
+            font-size: 13px;
+            color: #9ec0ad;
+            margin-bottom: 12px;
+        }
+
+        .breadcrumb a {
+            color: #7ee08f;
+            text-decoration: none;
+        }
+
+        .hero-banner h1 {
+            font-size: clamp(28px, 4.5vw, 44px);
+            font-weight: 800;
+            margin: 0 0 12px;
+        }
+
+        .hero-banner p {
+            font-size: 15px;
+            color: #d4e8da;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .page-container {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 0 18px;
+        }
+
+        .step-card {
+            background: linear-gradient(145deg, #112d20 0%, #18402d 100%);
+            color: #ffffff;
+            border-radius: 22px;
+            padding: 30px 26px;
+            margin: -44px auto 38px;
+            max-width: 1020px;
+            text-align: center;
+            box-shadow: 0 20px 42px rgba(16, 36, 26, 0.16);
+        }
+
+        .step-badge {
+            display: inline-block;
+            background: rgba(126, 224, 143, 0.12);
+            border: 1px solid rgba(126, 224, 143, 0.35);
+            color: #86efac;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .step-card h2 {
+            font-size: clamp(22px, 3.4vw, 32px);
+            font-weight: 800;
+            margin: 0 0 10px;
+        }
+
+        .step-card p {
+            max-width: 700px;
+            margin: 0 auto 20px;
+            font-size: 14px;
+            color: #d7ece0;
+        }
+
+        .step-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn-primary-call {
+            background: #22c55e;
+            color: #092014;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 11px 22px;
+            border-radius: 12px;
+        }
+
+        .btn-secondary-wa {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 11px 22px;
+            border-radius: 12px;
+        }
+
+        .toolbar-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+
+        .city-pill {
+            background: #e3f6e7;
+            border: 1px solid #b9e2c2;
+            color: #112d20;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 8px 16px;
+            border-radius: 999px;
+        }
+
+        .brand-search {
+            height: 40px;
+            min-width: 260px;
+            padding: 0 16px;
+            border-radius: 999px;
+            border: 1px solid #cce3d2;
+            background: #ffffff;
+            font-size: 13.5px;
+            outline: none;
+        }
+
+        .brands-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            padding-bottom: 64px;
+        }
+
+        .brand-card {
+            background: #ffffff;
+            border: 1px solid #dfeee3;
+            border-radius: 16px;
+            padding: 18px 16px;
+            box-shadow: 0 6px 18px rgba(16, 36, 26, 0.04);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .brand-card:hover {
+            transform: translateY(-4px);
+            border-color: #22c55e;
+        }
+
+        .brand-tag {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #15803d;
+            margin-bottom: 7px;
+            text-transform: uppercase;
+        }
+
+        .brand-card h3 {
+            font-size: 16.5px;
+            font-weight: 700;
+            color: #10241a;
+            margin: 0 0 7px;
+        }
+
+        .brand-card p {
+            font-size: 12.5px;
+            color: #566f62;
+            margin: 0 0 16px;
+        }
+
+        .card-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-call-sm {
+            background: #112d20;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 7px 13px;
+            border-radius: 999px;
+        }
+
+        .btn-wa-sm {
+            background: #22c55e;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 7px 13px;
+            border-radius: 999px;
+        }
+
+        @media (max-width: 1024px) {
+            .brands-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .brands-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .brand-search {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="ss.html" class="brand-logo">
+                <img src="image-removebg-preview (2).png" alt="NO.1 TV REPAIR IN NOIDA"
+                    onerror="this.style.display='none'" />
+                <div class="brand-text">
+                    <strong>NO.1 TV REPAIR IN NOIDA</strong>
+                    <span>INDEPENDENT TV REPAIR</span>
+                </div>
+            </a>
+            <nav class="nav-links">
+                <a href="ss.html">Home</a>
+                <a href="ss.html#services">Services</a>
+                <a href="ss.html#gallery">Gallery</a>
+                <a href="ss.html#brands">Brands</a>
+                <a href="ss.html#contact">Contact</a>
+            </nav>
+            <a href="tel:+918700239344" class="nav-call-btn">📞 Call Now</a>
+        </div>
+    </header>
+
+    <section class="hero-banner">
+        <div class="breadcrumb"><a href="ss.html">Home</a> › <a href="ss.html#services">Services</a> › <span
+                id="crumbCity">Delhi</span></div>
+        <h1 id="heroTitle">TV Repair Service in Delhi</h1>
+        <p id="heroDesc">Select your TV brand below to explore 1000+ local areas, sectors, colonies and doorstep
+            support.</p>
+    </section>
+
+    <div class="page-container">
+        <div class="step-card">
+            <span class="step-badge">STEP 2 • SELECT YOUR TV BRAND</span>
+            <h2 id="stepTitle">Choose TV Brand for Delhi</h2>
+            <p>Click any TV brand card to open all local areas within 20km radius for doorstep repair.</p>
+            <div class="step-actions">
+                <a href="tel:+918700239344" class="btn-primary-call">📞 Call Now: +91 93196-25331</a>
+                <a id="waTopBtn" href="https://wa.me/918700239344" target="_blank" class="btn-secondary-wa">💬
+                    WhatsApp</a>
+            </div>
+        </div>
+
+        <div class="toolbar-row">
+            <span class="city-pill" id="cityPill">📍 Delhi</span>
+            <input type="text" id="brandSearch" class="brand-search"
+                placeholder="Search TV brand (Samsung, LG, Sony...)" />
+        </div>
+
+        <div class="brands-grid" id="brandsGrid"></div>
+    </div>
+
+    <footer class="bg-theme-900 text-theme-100 pt-16 pb-12 rounded-t-[3rem] md:rounded-t-[5rem]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <div class="lg:col-span-1">
+                    <h3 class="text-2xl font-extrabold text-white mb-4">NO.1 TV REPAIR IN NOIDA</h3>
+                    <p class="text-sm text-theme-300 mb-6 leading-relaxed">Independent LCD, LED & Smart TV Repair
+                        Service in Ghaziabad and NOIDA SEC-62.</p>
+                    <div class="space-y-3 text-sm font-medium">
+                        <p class="flex items-center gap-3"><i class="ph-fill ph-phone text-xl text-theme-300"></i> +91
+                            8700239344</p>
+                        <p class="flex items-center gap-3"><i
+                                class="ph-fill ph-whatsapp-logo text-xl text-theme-300"></i>
+                            +91 8700239344</p>
+                        <p class="flex items-center gap-3"><i
+                                class="ph-fill ph-envelope-simple text-xl text-theme-300"></i>
+                            ssservicecentre15@gmail.com</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">Useful Pages</h4>
+                    <ul class="space-y-3 text-sm font-medium text-theme-300 list-none p-0 m-0">
+                        <li><a href="service-process.html" class="hover:text-white transition-colors">Service
+                                Process</a></li>
+                        <li><a href="warranty-policy.html" class="hover:text-white transition-colors">Warranty
+                                Policy</a></li>
+                        <li><a href="faq.html" class="hover:text-white transition-colors">TV Repair FAQ</a></li>
+                        <li><a href="content-policy.html" class="hover:text-white transition-colors">Content Policy</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">Legal</h4>
+                    <ul class="space-y-3 text-sm font-medium text-theme-300 list-none p-0 m-0">
+                        <li><a href="privacy-policy.html" class="hover:text-white transition-colors">Privacy Policy</a>
+                        </li>
+                        <li><a href="terms-and-conditions.html" class="hover:text-white transition-colors">Terms &
+                                Conditions</a></li>
+                        <li><a href="disclaimer.html" class="hover:text-white transition-colors">Disclaimer</a></li>
+                        <li><a href="cancellation-refund.html" class="hover:text-white transition-colors">Cancellation &
+                                Refund</a></li>
+                        <li><a href="accessibility.html" class="hover:text-white transition-colors">Accessibility</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">Location</h4>
+                    <p class="text-sm leading-relaxed text-theme-300 font-medium">
+                        Pragati Vihar, Khora Colony,<br>
+                        Ghaziabad - 201307,<br>
+                        NOIDA SEC-62,<br>
+                        Uttar Pradesh, India
+                    </p>
+                </div>
+            </div>
+
+            <div class="border-t border-theme-800 pt-8 pb-6">
+                <div
+                    class="bg-theme-800 p-6 rounded-[1.5rem] text-sm text-theme-300 leading-relaxed text-center shadow-inner">
+                    <strong class="text-white block mb-2">IMPORTANT DISCLAIMER:</strong> Brand names and trademarks are
+                    used only to identify the devices and services we repair. NO.1 TV REPAIR IN NOIDA is an independent
+                    repair
+                    service and is not affiliated with, sponsored by, or endorsed by the respective manufacturers unless
+                    explicitly stated.
+                </div>
+            </div>
+
+            <div class="text-center text-sm text-theme-600 font-medium">
+                &copy; 2026 NO.1 TV REPAIR IN NOIDA. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const rawCity = (params.get("city") || "Delhi").trim();
+        const CITY = ["Delhi", "Noida", "Ghaziabad"].find(c => c.toLowerCase() === rawCity.toLowerCase()) || "Delhi";
+        const PHONE = "+918700239344";
+        const WHATSAPP = "918700239344";
+
+        const BRANDS = [
+            "Samsung", "LG", "Sony", "Mi / Xiaomi", "OnePlus", "TCL",
+            "Panasonic", "Philips", "Vu", "Haier", "Toshiba", "Micromax",
+            "BPL", "Akai", "Croma", "Onida", "Hisense", "Hitachi",
+            "Sansui", "Thomson", "Kodak", "Realme", "Motorola", "iFFALCON"
+        ];
+
+        document.title = `TV Repair Service in ${CITY} | NO.1 TV REPAIR IN NOIDA`;
+        document.getElementById("crumbCity").textContent = `TV Repair Service in ${CITY}`;
+        document.getElementById("heroTitle").textContent = `TV Repair Service in ${CITY}`;
+        document.getElementById("stepTitle").textContent = `Choose TV Brand for ${CITY}`;
+        document.getElementById("cityPill").textContent = `📍 ${CITY}`;
+        document.getElementById("waTopBtn").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello NO.1 TV REPAIR IN NOIDA, I need TV Repair Service in ${CITY}`)}`;
+
+        const brandsGrid = document.getElementById("brandsGrid");
+
+        function renderBrands(list) {
+            brandsGrid.innerHTML = list.length ? list.map(brand => `
+        <div class="brand-card" onclick="window.location.href='locations.html?city=${encodeURIComponent(CITY)}&brand=${encodeURIComponent(brand)}'">
+          <div>
+            <div class="brand-tag">📺 TV BRAND</div>
+            <h3>${brand} TV Repair Service</h3>
+            <p>Click to view all ${CITY} local areas (1000+ sectors, blocks & colonies) for ${brand}.</p>
+          </div>
+          <div class="card-btns" onclick="event.stopPropagation()">
+            <a href="tel:${PHONE}" class="btn-call-sm">📞 Call</a>
+            <a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello NO.1 TV REPAIR IN NOIDA, I need ${brand} TV Repair Service in ${CITY}`)}" target="_blank" class="btn-wa-sm">WhatsApp</a>
+          </div>
+        </div>
+      `).join("") : `<p style="grid-column:1/-1;text-align:center;color:#566f62;">No matching brand found.</p>`;
+        }
+
+        document.getElementById("brandSearch").addEventListener("input", e => {
+            const q = e.target.value.trim().toLowerCase();
+            renderBrands(BRANDS.filter(b => b.toLowerCase().includes(q)));
+        });
+
+        renderBrands(BRANDS);
+    </script>
+</body>
+
+</html>

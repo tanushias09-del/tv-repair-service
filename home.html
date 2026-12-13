@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProofPass @ Avviare Educational Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .hd-image-preview {
+      max-width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      border-radius: 0.5rem;
+    }
+
+    .hd-image-post {
+      max-width: 100%;
+      max-height: 600px;
+      object-fit: contain;
+      border-radius: 0.75rem;
+    }
+
+    .image-wrapper {
+      background-color: #f1f5f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0.5rem;
+      border-radius: 1rem;
+      border: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+
+<body class="bg-[#f0f2f5] text-slate-900 font-sans overflow-y-scroll">
+  <!-- Top Mobile-Only Navbar -->
+  <div class="md:hidden bg-white border-b border-slate-200 p-4 sticky top-0 z-50 flex justify-between items-center">
+    <div class="flex items-center space-x-2">
+      <div class="w-8 h-8 bg-indigo-700 rounded-lg flex items-center justify-center text-white">
+        <i class="fa-solid fa-graduation-cap text-sm"></i>
+      </div>
+      <span class="font-black text-lg">AEH ProofPass</span>
+    </div>
+    <button class="text-slate-500">
+      <i class="fa-solid fa-bars text-xl"></i>
+    </button>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-[1400px] mx-auto flex justify-center md:px-4 lg:px-8">
+    <!-- ================= LEFT SIDEBAR (Navigation) ================= -->
+    <aside class="hidden md:flex flex-col w-64 shrink-0 h-screen sticky top-0 pt-8 pb-4 pr-6">
+      <!-- Avviare Branding -->
+      <div class="flex items-center space-x-3 mb-8 px-2">
+        <div
+          class="w-12 h-12 bg-gradient-to-br from-indigo-700 to-indigo-900 rounded-xl flex items-center justify-center text-white shadow-lg">
+          <i class="fa-solid fa-building-columns text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-black tracking-tight leading-tight">
+            Avviare<br /><span class="text-indigo-700">Edu Hub</span>
+          </h1>
+        </div>
+      </div>
+
+      <nav class="space-y-1.5 flex-1">
+        <a href="home.html"
+          class="flex itemsme-center space-x-4 bg-indigo-50 text-indigo-700 px-4 py-3.5 rounded-xl font-bold transition-colors">
+          <i class="fa-solid fa-house text-lg w-5"></i>
+          <span>Campus Feed</span>
+        </a>
+        <a href="leaderboard.html"
+          class="flex items-center space-x-4 text-slate-600 hover:bg-slate-100 hover:text-slate-900 px-4 py-3.5 rounded-xl font-bold transition-colors">
+          <i class="fa-solid fa-trophy text-lg w-5"></i>
+          <span>Leaderboard</span>
+        </a>
+
+        <div class="pt-6 pb-2 px-4">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            Dashboards
+          </p>
+        </div>
+
+        <a href="super_hod_manager.html"
+          class="flex items-center space-x-4 text-slate-600 hover:bg-slate-100 hover:text-slate-900 px-4 py-3 rounded-xl font-bold transition-colors">
+          <i class="fa-solid fa-user-shield text-lg w-5"></i>
+          <span>Super Admin</span>
+        </a>
+        <a href="hod.html"
+          class="flex items-center space-x-4 text-slate-600 hover:bg-slate-100 hover:text-slate-900 px-4 py-3 rounded-xl font-bold transition-colors">
+          <i class="fa-solid fa-user-tie text-lg w-5"></i>
+          <span>HOD Portal</span>
+        </a>
+        <a href="coordinator.html"
+          class="flex items-center space-x-4 text-slate-600 hover:bg-slate-100 hover:text-slate-900 px-4 py-3 rounded-xl font-bold transition-colors">
+          <i class="fa-solid fa-user-gear text-lg w-5"></i>
+          <span>Coordinator</span>
+        </a>
+      </nav>
+
+      <!-- Dynamic Profile Widget (Clickable) -->
+      <div onclick="goToMyDashboard()"
+        class="mt-auto flex items-center space-x-3 p-3 bg-white border border-slate-200 rounded-xl shadow-sm cursor-pointer hover:border-indigo-300 hover:shadow-md transition-all group">
+        <div id="homeProfileInitials"
+          class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-800 font-bold flex items-center justify-center text-sm border border-indigo-200">
+          --
+        </div>
+        <div class="flex-1 min-w-0">
+          <p id="homeProfileName"
+            class="text-sm font-bold text-slate-900 truncate group-hover:text-indigo-700 transition-colors">
+            Loading...
+          </p>
+          <p id="homeProfileUsername" class="text-[10px] text-slate-500 truncate">
+            @student_aeh
+          </p>
+        </div>
+        <i class="fa-solid fa-arrow-right-to-bracket text-slate-400 text-xs group-hover:text-indigo-600"></i>
+      </div>
+    </aside>
+
+    <!-- ================= MIDDLE COLUMN (Feed) ================= -->
+    <main class="flex-1 max-w-2xl w-full border-x border-slate-200 min-h-screen pb-20 bg-white">
+      <div
+        class="sticky top-0 bg-white/90 backdrop-blur-md border-b border-slate-200 p-4 z-10 flex justify-between items-center">
+        <h2 class="text-xl font-extrabold text-slate-900">
+          Avviare Campus Feed
+        </h2>
+        <span
+          class="bg-emerald-100 text-emerald-800 text-[10px] uppercase tracking-wider font-bold px-3 py-1 rounded-full">AEH
+          Members Only</span>
+      </div>
+
+      <!-- Create Post Box -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50">
+        <div class="flex space-x-4">
+          <div id="postBoxInitials"
+            class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-800 font-bold flex items-center justify-center shrink-0 border border-indigo-200">
+            DS
+          </div>
+          <div class="flex-1 space-y-3">
+            <textarea id="postText" rows="3"
+              placeholder="Share your latest verified certificate, event update, or achievement at Avviare..."
+              class="w-full bg-transparent text-lg focus:outline-none resize-none placeholder:text-slate-400"></textarea>
+
+            <!-- HIGH QUALITY Image Preview Area -->
+            <div id="imagePreviewContainer" class="hidden relative image-wrapper shadow-inner mt-2">
+              <img id="postImagePreview" src="" class="hd-image-preview" />
+              <button onclick="removeImage()"
+                class="absolute top-2 right-2 w-8 h-8 bg-slate-900/80 text-white rounded-full flex items-center justify-center hover:bg-slate-900 transition-colors backdrop-blur-sm">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+              <div class="flex space-x-2">
+                <input type="file" id="postImageInput" accept="image/*" class="hidden" onchange="previewImage(event)" />
+                <button onclick="document.getElementById('postImageInput').click()"
+                  class="w-9 h-9 rounded-full text-indigo-600 hover:bg-indigo-100 flex items-center justify-center transition-colors"
+                  title="Attach High Quality Image">
+                  <i class="fa-solid fa-image text-lg"></i>
+                </button>
+              </div>
+              <button onclick="submitPost()"
+                class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-2 px-6 rounded-full text-sm transition-all shadow-md shadow-indigo-700/20">
+                Post to Campus
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feed Container -->
+      <div id="feedContainer" class="bg-white">
+        <!-- Dynamic Posts will load here -->
+      </div>
+    </main>
+
+    <!-- ================= RIGHT COLUMN (Leaderboard & AEH Info) ================= -->
+    <aside id="leaderboard.html"
+      class="hidden lg:block w-80 shrink-0 h-screen sticky top-0 pt-8 pl-6 pb-4 overflow-y-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+        <!-- Live Image Link -->
+        <img src="https://hinoida.com/uploads/listing_images/b1a6d9a61edade6ea26202212b9eae17.jpg"
+          alt="Avviare Educational Hub" class="w-full h-48 object-cover object-top" />
+        <div class="p-4">
+          <h3 class="font-extrabold text-slate-900 text-lg leading-tight">
+            Avviare Educational Hub
+          </h3>
+          <p class="text-xs text-slate-500 mt-1">
+            <i class="fa-solid fa-location-dot mr-1"></i> Sector 62, Noida, UP
+          </p>
+          <p class="text-[11px] text-slate-600 mt-3 leading-relaxed">
+            A premier institute for Professional Excellence & Skill
+            Development in Noida. Where Careers Are Crafted.
+          </p>
+        </div>
+      </div>
+
+      <!-- Global Leaderboard Widget -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+        <div class="bg-gradient-to-r from-slate-900 to-indigo-900 p-4">
+          <h3 class="text-white font-extrabold text-base flex items-center space-x-2">
+            <i class="fa-solid fa-trophy text-amber-400"></i>
+            <span>Campus Top Achievers</span>
+          </h3>
+          <p class="text-indigo-200 text-[10px] mt-0.5">
+            Ranked by verified ProofPass certificates
+          </p>
+        </div>
+        <div class="p-2 space-y-1">
+          <div
+            class="flex items-center justify-between p-2 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer">
+            <div class="flex items-center space-x-3">
+              <div
+                class="w-7 h-7 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold border border-amber-200 text-xs">
+                1
+              </div>
+              <div>
+                <p class="text-sm font-bold text-slate-900">Tanush</p>
+                <p class="text-[10px] text-slate-500">
+                  Vice-President (BCom)
+                </p>
+              </div>
+            </div>
+            <span class="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-2 py-1 rounded-md">12 Badges</span>
+          </div>
+          <div
+            class="flex items-center justify-between p-2 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer">
+            <div class="flex items-center space-x-3">
+              <div
+                class="w-7 h-7 rounded-full bg-slate-200 flex items-center justify-center text-slate-700 font-bold border border-slate-300 text-xs">
+                2
+              </div>
+              <div>
+                <p class="text-sm font-bold text-slate-900">TANUSH Sharma</p>
+                <p class="text-[10px] text-slate-500">President (BCom)</p>
+              </div>
+            </div>
+            <span class="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-2 py-1 rounded-md">9 Badges</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- JAVASCRIPT FOR FEED, AUTH & LIKES -->
+  <script>
+    // 1. AUTO-CACHE CLEANER (Ye browser ki tooti hui memory delete kar dega)
+    let checkCache = localStorage.getItem("proofpass_feed");
+    if (checkCache && checkCache.includes("lookaside")) {
+      localStorage.removeItem("proofpass_feed");
+    }
+
+    // 2. LOGIN BYPASS MODULE
+    let currentUser = JSON.parse(localStorage.getItem("current_student"));
+
+    if (!currentUser) {
+      currentUser = {
+        name: "TANUSH Sharma",
+        department: "BCom",
+        year: "2nd Year",
+        role: "President",
+        email: "TANUSH@bcom.edu",
+      };
+      localStorage.setItem("current_student", JSON.stringify(currentUser));
+    }
+
+    const firstName = currentUser.name.split(" ")[0];
+    const initials = currentUser.name.substring(0, 2).toUpperCase();
+
+    document.getElementById("homeProfileName").innerText = currentUser.name;
+    document.getElementById("homeProfileInitials").innerText = initials;
+    document.getElementById("postBoxInitials").innerText = initials;
+    document.getElementById("homeProfileUsername").innerText =
+      "@" + firstName.toLowerCase() + "_aeh";
+
+    function goToMyDashboard() {
+      if (currentUser.role === "hod") window.location.href = "hod.html";
+      else if (currentUser.role === "coordinator")
+        window.location.href = "coordinator.html";
+      else window.location.href = "student.html";
+    }
+
+    let base64ImageString = "";
+
+    // Seed initial data with SAFE High-Quality URLs for Netlify
+    if (!localStorage.getItem("proofpass_feed")) {
+      const initialPosts = [
+        {
+          id: 1,
+          author: "Placement Cell AEH",
+          initials: "PC",
+          role: "Official Notice • AEH Noida",
+          time: "2 hours ago",
+          text: "Thrilled to host our recent placement drive! Great opportunities ahead for our students. Verified participation badges will be synced to ProofPass profiles soon! 💼🎓",
+          image:
+            "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80",
+          likes: 210,
+          isLiked: false,
+        },
+        {
+          id: 2,
+          author: "Avviare Admin",
+          initials: "AA",
+          role: "Official Notice • AEH Noida",
+          time: "5 hours ago",
+          text: "Another successful interactive event at Avviare Educational Hub! We are committed to shaping learners into leaders. Check out the glimpses of our recent session. ProofPass verified certificates are rolling out to attendees! 🏛️✨",
+          image:
+            "https://images.unsplash.com/photo-1540317580384-e5d43616b9aa?auto=format&fit=crop&w=800&q=80",
+          likes: 156,
+          isLiked: true,
+        },
+        {
+          id: 3,
+          author: "Tanush",
+          initials: "T",
+          role: "Vice-President • BCom",
+          time: "8 hours ago",
+          text: "Thrilled to share that our team secured 1st position in the National Level Business Pitchathon held at AEH Campus! Huge thanks to Dr. R.K. Sharma and the Commerce Dept for the support. Verified certificate received on ProofPass! 🚀💼",
+          image: "",
+          likes: 42,
+          isLiked: false,
+        },
+      ];
+      localStorage.setItem("proofpass_feed", JSON.stringify(initialPosts));
+    }
+
+    // HD IMAGE READER
+    function previewImage(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          base64ImageString = e.target.result;
+          document.getElementById("postImagePreview").src = base64ImageString;
+          document
+            .getElementById("imagePreviewContainer")
+            .classList.remove("hidden");
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function removeImage() {
+      base64ImageString = "";
+      document.getElementById("postImageInput").value = "";
+      document
+        .getElementById("imagePreviewContainer")
+        .classList.add("hidden");
+      document.getElementById("postImagePreview").src = "";
+    }
+
+    function submitPost() {
+      const text = document.getElementById("postText").value;
+      if (!text && !base64ImageString) return;
+
+      let feed = JSON.parse(localStorage.getItem("proofpass_feed")) || [];
+
+      const newPost = {
+        id: Date.now(),
+        author: currentUser.name,
+        initials: currentUser.name.substring(0, 2).toUpperCase(),
+        role: `${(currentUser.role || "Student").toUpperCase()} • ${currentUser.department || "AEH"} Dept`,
+        time: "Just now",
+        text: text,
+        image: base64ImageString,
+        likes: 0,
+        isLiked: false,
+      };
+
+      feed.unshift(newPost);
+      localStorage.setItem("proofpass_feed", JSON.stringify(feed));
+
+      document.getElementById("postText").value = "";
+      removeImage();
+      renderFeed();
+    }
+
+    function toggleLike(id) {
+      let feed = JSON.parse(localStorage.getItem("proofpass_feed")) || [];
+      const postIndex = feed.findIndex((p) => p.id === id);
+
+      if (postIndex !== -1) {
+        if (feed[postIndex].isLiked) {
+          feed[postIndex].likes -= 1;
+          feed[postIndex].isLiked = false;
+        } else {
+          feed[postIndex].likes += 1;
+          feed[postIndex].isLiked = true;
+        }
+        localStorage.setItem("proofpass_feed", JSON.stringify(feed));
+        renderFeed();
+      }
+    }
+
+    function renderFeed() {
+      let feed = JSON.parse(localStorage.getItem("proofpass_feed")) || [];
+      const container = document.getElementById("feedContainer");
+      container.innerHTML = "";
+
+      feed.forEach((post) => {
+        const imgHtml = post.image
+          ? `
+                    <div class="mt-3 image-wrapper shadow-sm">
+                        <img src="${post.image}" class="hd-image-post" onerror="this.src='https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80'">
+                    </div>
+                `
+          : "";
+
+        const likeIconClass = post.isLiked
+          ? "fa-solid text-pink-600"
+          : "fa-regular text-slate-500 hover:text-pink-600";
+        const likeTextClass = post.isLiked
+          ? "text-pink-600 font-bold"
+          : "text-slate-500 group-hover:text-pink-600 font-medium";
+
+        container.innerHTML += `
+                    <div class="p-4 sm:p-5 border-b border-slate-200 hover:bg-slate-50 transition-colors">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-10 h-10 rounded-full bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0 border border-slate-300">
+                                ${post.initials}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="flex items-center space-x-1.5">
+                                            <h4 class="font-bold text-slate-900 text-sm hover:underline cursor-pointer">${post.author}</h4>
+                                            <i class="fa-solid fa-circle-check text-indigo-600 text-[11px]" title="Verified AEH Member"></i>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500">${post.role} • ${post.time}</p>
+                                    </div>
+                                </div>
+                                
+                                <p class="text-slate-800 text-sm mt-2 whitespace-pre-wrap leading-relaxed">${post.text}</p>
+                                
+                                ${imgHtml}
+
+                                <div class="flex items-center space-x-6 mt-4">
+                                    <button onclick="toggleLike(${post.id})" class="group flex items-center space-x-1.5 transition-colors">
+                                        <div class="w-8 h-8 rounded-full flex items-center justify-center group-hover:bg-pink-50 transition-colors">
+                                            <i class="${likeIconClass} text-[15px]"></i>
+                                        </div>
+                                        <span class="text-xs ${likeTextClass}">${post.likes}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+      });
+    }
+
+    renderFeed();
+  </script>
+</body>
+
+</html>

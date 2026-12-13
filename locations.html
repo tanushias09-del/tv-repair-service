@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Local Service Areas | NO.1 TV REPAIR IN NOIDA</title>
+
+    <!-- Tailwind CSS & Theme Config -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        theme: {
+                            900: '#051F20',
+                            800: '#0B2B26',
+                            700: '#163832',
+                            600: '#235347',
+                            300: '#8EB69B',
+                            100: '#DAF1DE',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="seo-meta.js" defer></script>
+
+    <style>
+        body {
+            background: #f6faf7;
+            color: #10241a;
+            overflow-x: hidden;
+            line-height: 1.5;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e1ede4;
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+
+        .nav-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+        }
+
+        .brand-logo img {
+            height: 40px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-text strong {
+            font-size: 17px;
+            font-weight: 800;
+            color: #10241a;
+        }
+
+        .brand-text span {
+            font-size: 10px;
+            font-weight: 700;
+            color: #4a6657;
+            letter-spacing: 0.09em;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1d3629;
+        }
+
+        .nav-links a:hover {
+            color: #16a34a;
+        }
+
+        .nav-call-btn {
+            background: #112d20;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 9px 18px;
+            border-radius: 999px;
+        }
+
+        .hero-banner {
+            background: linear-gradient(160deg, #102b1e 0%, #173d2b 100%);
+            color: #ffffff;
+            text-align: center;
+            padding: 48px 20px 76px;
+            border-bottom-left-radius: 50% 30px;
+            border-bottom-right-radius: 50% 30px;
+        }
+
+        .breadcrumb {
+            font-size: 13px;
+            color: #9ec0ad;
+            margin-bottom: 12px;
+        }
+
+        .breadcrumb a {
+            color: #7ee08f;
+            text-decoration: none;
+        }
+
+        .hero-banner h1 {
+            font-size: clamp(25px, 4.2vw, 40px);
+            font-weight: 800;
+            margin: 0 0 10px;
+        }
+
+        .hero-banner p {
+            font-size: 14.5px;
+            color: #d4e8da;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .loc-page-wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 18px;
+            box-sizing: border-box;
+        }
+
+        .search-panel {
+            background: #ffffff;
+            border: 1px solid #d5ebdc;
+            border-radius: 20px;
+            padding: 22px;
+            margin: -38px auto 28px;
+            box-shadow: 0 16px 36px rgba(16, 36, 26, 0.08);
+            box-sizing: border-box;
+        }
+
+        .search-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-input-wrap {
+            flex: 1 1 320px;
+            position: relative;
+        }
+
+        .search-input-wrap span {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 15px;
+        }
+
+        .search-input-wrap input {
+            width: 100%;
+            height: 46px;
+            padding: 0 16px 0 42px;
+            border-radius: 12px;
+            border: 1px solid #c6e2ce;
+            font-size: 14px;
+            color: #10241a;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .search-input-wrap input:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+        }
+
+        .city-switch {
+            height: 46px;
+            padding: 0 14px;
+            border-radius: 12px;
+            border: 1px solid #c6e2ce;
+            background: #f8fcf9;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #112d20;
+            cursor: pointer;
+        }
+
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #edf5ef;
+            font-size: 13px;
+            color: #4b6658;
+        }
+
+        .count-badge {
+            background: #e3f6e7;
+            color: #112d20;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .locations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+            gap: 12px;
+            padding-bottom: 32px;
+        }
+
+        .loc-card {
+            background: #ffffff;
+            border: 1px solid #e1efe5;
+            border-radius: 14px;
+            padding: 14px 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .loc-card:hover {
+            border-color: #22c55e;
+            transform: translateY(-2px);
+        }
+
+        .loc-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #10241a;
+        }
+
+        .loc-sub {
+            font-size: 12px;
+            color: #5b7467;
+        }
+
+        .loc-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .loc-call {
+            background: #112d20;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
+        .loc-wa {
+            background: #22c55e;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
+        .load-more-wrap {
+            text-align: center;
+            padding-bottom: 64px;
+        }
+
+        .load-more-btn {
+            background: #112d20;
+            color: #ffffff;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .load-more-btn:hover {
+            background: #1c4733;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="ss.html" class="brand-logo">
+                <img src="image-removebg-preview (2).png" alt="NO.1 TV REPAIR IN NOIDA"
+                    onerror="this.style.display='none'" />
+                <div class="brand-text">
+                    <strong>NO.1 TV REPAIR IN NOIDA</strong>
+                    <span>INDEPENDENT TV REPAIR</span>
+                </div>
+            </a>
+            <nav class="nav-links">
+                <a href="ss.html">Home</a>
+                <a href="ss.html#services">Services</a>
+                <a href="ss.html#gallery">Gallery</a>
+                <a href="ss.html#brands">Brands</a>
+                <a href="ss.html#contact">Contact</a>
+            </nav>
+            <a href="tel:+918700239344" class="nav-call-btn">📞 Call Now</a>
+        </div>
+    </header>
+
+    <section class="hero-banner">
+        <div class="breadcrumb">
+            <a href="ss.html">Home</a> ›
+            <a id="cityBackLink" href="city-brands.html?city=Delhi">Delhi</a> ›
+            <span id="crumbBrand">Samsung TV Repair</span>
+        </div>
+        <h1 id="pageTitle">Samsung TV Repair in Delhi — All Local Areas</h1>
+        <p id="pageSub">Doorstep TV repair coverage across 1000+ sectors, blocks, colonies and societies within 20km
+            radius.</p>
+    </section>
+
+    <div class="loc-page-wrap">
+        <div class="search-panel">
+            <div class="search-controls">
+                <div class="search-input-wrap">
+                    <span>🔍</span>
+                    <input type="text" id="locSearch" placeholder="Search sector, colony, block, metro, society..." />
+                </div>
+                <select id="citySwitcher" class="city-switch">
+                    <option value="Delhi">City: Delhi</option>
+                    <option value="Noida">City: Noida</option>
+                    <option value="Ghaziabad">City: Ghaziabad</option>
+                </select>
+            </div>
+            <div class="stats-bar">
+                <span id="activeInfo">Showing locations for Samsung in Delhi</span>
+                <span class="count-badge" id="countBadge">0 Locations</span>
+            </div>
+        </div>
+
+        <div class="locations-grid" id="locationsGrid"></div>
+        <div class="load-more-wrap">
+            <button class="load-more-btn" id="loadMoreBtn" style="display:none;">Load More Locations</button>
+        </div>
+    </div>
+
+    <footer class="bg-theme-900 text-theme-100 pt-16 pb-12 rounded-t-[3rem] md:rounded-t-[5rem]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <div class="lg:col-span-1">
+                    <h3 class="text-2xl font-extrabold text-white mb-4">NO.1 TV REPAIR IN NOIDA</h3>
+                    <p class="text-sm text-theme-300 mb-6 leading-relaxed">Independent LCD, LED & Smart TV Repair
+                        Service in Ghaziabad and NOIDA SEC-62.</p>
+                    <div class="space-y-3 text-sm font-medium">
+                        <p class="flex items-center gap-3"><i class="ph-fill ph-phone text-xl text-theme-300"></i> +91
+                            8700239344</p>
+                        <p class="flex items-center gap-3"><i
+                                class="ph-fill ph-whatsapp-logo text-xl text-theme-300"></i>
+                            +91 8700239344</p>
+                        <p class="flex items-center gap-3"><i
+                                class="ph-fill ph-envelope-simple text-xl text-theme-300"></i>
+                            ssservicecentre15@gmail.com</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">Useful Pages</h4>
+                    <ul class="space-y-3 text-sm font-medium text-theme-300 list-none p-0 m-0">
+                        <li><a href="service-process.html" class="hover:text-white transition-colors">Service
+                                Process</a></li>
+                        <li><a href="warranty-policy.html" class="hover:text-white transition-colors">Warranty
+                                Policy</a></li>
+                        <li><a href="faq.html" class="hover:text-white transition-colors">TV Repair FAQ</a></li>
+                        <li><a href="content-policy.html" class="hover:text-white transition-colors">Content Policy</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">Legal</h4>
+                    <ul class="space-y-3 text-sm font-medium text-theme-300 list-none p-0 m-0">
+                        <li><a href="privacy-policy.html" class="hover:text-white transition-colors">Privacy Policy</a>
+                        </li>
+                        <li><a href="terms-and-conditions.html" class="hover:text-white transition-colors">Terms &
+                                Conditions</a></li>
+                        <li><a href="disclaimer.html" class="hover:text-white transition-colors">Disclaimer</a></li>
+                        <li><a href="cancellation-refund.html" class="hover:text-white transition-colors">Cancellation &
+                                Refund</a></li>
+                        <li><a href="accessibility.html" class="hover:text-white transition-colors">Accessibility</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">Location</h4>
+                    <p class="text-sm leading-relaxed text-theme-300 font-medium">
+                        Pragati Vihar, Khora Colony,<br>
+                        Ghaziabad - 201307,<br>
+                        NOIDA SEC-62,<br>
+                        Uttar Pradesh, India
+                    </p>
+                </div>
+            </div>
+
+            <div class="border-t border-theme-800 pt-8 pb-6">
+                <div
+                    class="bg-theme-800 p-6 rounded-[1.5rem] text-sm text-theme-300 leading-relaxed text-center shadow-inner">
+                    <strong class="text-white block mb-2">IMPORTANT DISCLAIMER:</strong> Brand names and trademarks are
+                    used only to identify the devices and services we repair. NO.1 TV REPAIR IN NOIDA is an independent
+                    repair
+                    service and is not affiliated with, sponsored by, or endorsed by the respective manufacturers unless
+                    explicitly stated.
+                </div>
+            </div>
+
+            <div class="text-center text-sm text-theme-600 font-medium">
+                &copy; 2026 NO.1 TV REPAIR IN NOIDA. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const rawCity = (params.get("city") || "Delhi").trim();
+        let CITY = ["Delhi", "Noida", "Ghaziabad"].find(c => c.toLowerCase() === rawCity.toLowerCase()) || "Delhi";
+        const BRAND = (params.get("brand") || "Samsung").trim();
+        const PHONE = "+918700239344";
+        const WHATSAPP = "918700239344";
+
+        const VIRAL_HUBS = {
+            Delhi: [
+                "Laxmi Nagar", "Preet Vihar", "Mayur Vihar Phase 1", "Mayur Vihar Phase 2", "Mayur Vihar Phase 3",
+                "Patparganj", "IP Extension", "Karkardooma", "Anand Vihar", "Vivek Vihar", "Dilshad Garden",
+                "Shahdara", "Krishna Nagar", "Geeta Colony", "Gandhi Nagar", "Nirman Vihar", "Shakarpur",
+                "Pandav Nagar", "Kondli", "New Kondli", "GD Colony", "Gharoli", "Vasundhara Enclave",
+                "New Ashok Nagar", "Trilokpuri", "Kalyanpuri", "Mandawali", "Vinod Nagar East", "Vinod Nagar West",
+                "Rohini", "Pitampura", "Shalimar Bagh", "Ashok Vihar", "Model Town", "GTB Nagar", "Kamla Nagar",
+                "Civil Lines", "Karol Bagh", "Rajinder Nagar", "Patel Nagar", "Shadipur", "Kirti Nagar",
+                "Moti Nagar", "Ramesh Nagar", "Rajouri Garden", "Tagore Garden", "Subhash Nagar", "Tilak Nagar",
+                "Janakpuri", "Vikaspuri", "Uttam Nagar", "Dwarka", "Palam", "Dabri", "Mahavir Enclave",
+                "Paschim Vihar", "Punjabi Bagh", "Peera Garhi", "Nangloi", "Najafgarh", "Moti Bagh",
+                "Lajpat Nagar", "South Extension", "Defence Colony", "Greater Kailash 1", "Greater Kailash 2",
+                "Kalkaji", "Govindpuri", "CR Park", "Nehru Place", "East of Kailash", "Sarita Vihar",
+                "Jasola", "Badarpur", "Okhla", "New Friends Colony", "Jamia Nagar", "Batla House", "Shaheen Bagh",
+                "Saket", "Malviya Nagar", "Hauz Khas", "Green Park", "Safdarjung Enclave", "RK Puram",
+                "Vasant Kunj", "Vasant Vihar", "Munirka", "Mehrauli", "Chhatarpur", "Connaught Place",
+                "Chanakyapuri", "Daryaganj", "Paharganj", "Sadar Bazar", "Burari", "Sant Nagar", "Mukherjee Nagar",
+                "Azadpur", "Adarsh Nagar", "Jahangirpuri", "Narela", "Bawana", "Alipur", "Yamuna Vihar",
+                "Bhajanpura", "Ghonda", "Maujpur", "Seelampur", "Jaffrabad", "Gokulpuri", "Karawal Nagar"
+            ],
+            Noida: [
+                "Sector 1", "Sector 2", "Sector 3", "Sector 4", "Sector 5", "Sector 6", "Sector 7", "Sector 8",
+                "Sector 9", "Sector 10", "Sector 11", "Sector 12", "Sector 14", "Sector 15", "Sector 15A",
+                "Sector 16", "Sector 17", "Sector 18", "Sector 19", "Sector 20", "Sector 21", "Sector 22",
+                "Sector 23", "Sector 24", "Sector 25", "Sector 26", "Sector 27", "Sector 28", "Sector 29",
+                "Sector 30", "Sector 31", "Sector 32", "Sector 33", "Sector 34", "Sector 35", "Sector 36",
+                "Sector 37", "Sector 38", "Sector 39", "Sector 40", "Sector 41", "Sector 42", "Sector 43",
+                "Sector 44", "Sector 45", "Sector 46", "Sector 47", "Sector 48", "Sector 49", "Sector 50",
+                "Sector 51", "Sector 52", "Sector 53", "Sector 55", "Sector 56", "Sector 57", "Sector 58",
+                "Sector 59", "Sector 60", "Sector 61", "Sector 62", "Sector 63", "Sector 64", "Sector 65",
+                "Sector 66", "Sector 67", "Sector 68", "Sector 69", "Sector 70", "Sector 71", "Sector 72",
+                "Sector 73", "Sector 74", "Sector 75", "Sector 76", "Sector 77", "Sector 78", "Sector 79",
+                "Sector 80", "Sector 81", "Sector 82", "Sector 83", "Sector 84", "Sector 85", "Sector 86",
+                "Sector 87", "Sector 88", "Sector 90", "Sector 91", "Sector 92", "Sector 93", "Sector 93A",
+                "Sector 93B", "Sector 94", "Sector 96", "Sector 97", "Sector 98", "Sector 99", "Sector 100",
+                "Sector 101", "Sector 102", "Sector 104", "Sector 105", "Sector 107", "Sector 108", "Sector 110",
+                "Sector 112", "Sector 113", "Sector 115", "Sector 116", "Sector 117", "Sector 118", "Sector 119",
+                "Sector 120", "Sector 121", "Sector 122", "Sector 125", "Sector 126", "Sector 127", "Sector 128",
+                "Sector 129", "Sector 130", "Sector 131", "Sector 132", "Sector 133", "Sector 134", "Sector 135",
+                "Sector 136", "Sector 137", "Sector 141", "Sector 142", "Sector 143", "Sector 143B", "Sector 144",
+                "Sector 145", "Sector 150", "Sector 151", "Sector 168", "Atta Market", "Botanical Garden",
+                "Noida City Centre", "Mamura", "Chhijarsi", "Bhangel", "Salarpur", "Barola", "Hoshiarpur",
+                "Gijhore", "Morna", "Nithari", "Harola", "Chhalera", "Sadarpur", "Agahpur", "Sarfabad",
+                "Parthala Chowk", "Gaur City 1", "Gaur City 2", "Techzone 4", "Noida Extension", "Bisrakh",
+                "Pari Chowk", "Alpha 1", "Alpha 2", "Beta 1", "Beta 2", "Gamma 1", "Gamma 2", "Delta 1", "Omega 1"
+            ],
+            Ghaziabad: [
+                "Khora Colony", "Indirapuram", "Vaishali", "Vasundhara", "Kaushambi", "Raj Nagar Extension",
+                "Raj Nagar", "Kavi Nagar", "Shastri Nagar", "Crossings Republik", "Vijay Nagar", "Pratap Vihar",
+                "Siddharth Vihar", "Sahibabad", "Mohan Nagar", "Rajendra Nagar", "Shalimar Garden", "Bhopura",
+                "Loni", "Ankur Vihar", "DLF Ankur Vihar", "Ved Vihar", "Govindpuram", "Swarn Jayanti Puram",
+                "Karpuri Puram", "Sanjay Nagar", "Chiranjiv Vihar", "Avantika", "Nehru Nagar", "Gandhi Nagar",
+                "Patel Nagar", "Lohia Nagar", "Turab Nagar", "Ghanta Ghar", "Maliwara", "Naya Ganj",
+                "Gaur Green City", "Shipra Sun City", "Abhay Khand", "Nyay Khand 1", "Nyay Khand 2", "Nyay Khand 3",
+                "Niti Khand 1", "Niti Khand 2", "Niti Khand 3", "Shakti Khand 1", "Shakti Khand 2", "Shakti Khand 3",
+                "Shakti Khand 4", "Gyan Khand 1", "Gyan Khand 2", "Gyan Khand 3", "Gyan Khand 4", "Ahinsa Khand 1",
+                "Ahinsa Khand 2", "Vaibhav Khand", "Makanpur", "Kanakpuri", "Chander Nagar", "Surya Nagar",
+                "Ramprastha", "Brij Vihar", "Maharajpur", "Jhandapur", "Karkar Model", "Kadkad Model",
+                "Sihani Gate", "Nandgram", "Ghukna", "Morta", "Duhai", "Muradnagar", "Modinagar",
+                "Dasna", "Masuri", "Lal Kuan", "Chipiyana Buzurg", "Dundahera", "Bihari Pura", "Mirzapur",
+                "Pandav Nagar Ghaziabad", "Wave City", "Aditya World City", "Anand Industrial Area", "Site 4 Sahibabad"
+            ]
+        };
+
+        const SUB_ZONES = [
+            "", "Block A", "Block B", "Block C", "Block D", "Block E",
+            "Main Market", "Near Metro Station", "Phase 1", "Phase 2", "Extension", "Pocket 1"
+        ];
+
+        function buildLocations(city) {
+            const hubs = VIRAL_HUBS[city] || [];
+            const list = [];
+            for (const hub of hubs) {
+                for (const sub of SUB_ZONES) {
+                    list.push(sub ? `${hub} ${sub}` : hub);
+                }
+            }
+            return list;
+        }
+
+        let allLocations = buildLocations(CITY);
+        let filteredLocations = [...allLocations];
+        let visibleCount = 60;
+
+        const grid = document.getElementById("locationsGrid");
+        const loadMoreBtn = document.getElementById("loadMoreBtn");
+        const countBadge = document.getElementById("countBadge");
+        const activeInfo = document.getElementById("activeInfo");
+        const citySwitcher = document.getElementById("citySwitcher");
+
+        function updateHeader() {
+            document.title = `${BRAND} TV Repair in ${CITY} — All Local Areas | NO.1 TV REPAIR IN NOIDA`;
+            document.getElementById("cityBackLink").href = `city-brands.html?city=${encodeURIComponent(CITY)}`;
+            document.getElementById("cityBackLink").textContent = CITY;
+            document.getElementById("crumbBrand").textContent = `${BRAND} TV Repair`;
+            document.getElementById("pageTitle").textContent = `${BRAND} TV Repair in ${CITY} — Local Areas`;
+            citySwitcher.value = CITY;
+        }
+
+        function renderLocations() {
+            const slice = filteredLocations.slice(0, visibleCount);
+            countBadge.textContent = `${filteredLocations.length} Locations`;
+            activeInfo.textContent = `${BRAND} TV Repair coverage in ${CITY} (20km radius)`;
+
+            if (!slice.length) {
+                grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:#566f62;padding:24px;">No matching area found. Try another sector, colony or block name.</p>`;
+                loadMoreBtn.style.display = "none";
+                return;
+            }
+
+            grid.innerHTML = slice.map(area => `
+        <div class="loc-card">
+          <div>
+            <div class="loc-title">${BRAND} TV Repair in ${area}</div>
+            <div class="loc-sub">${CITY} • Doorstep LED / Smart TV Repair</div>
+          </div>
+          <div class="loc-actions">
+            <a href="tel:${PHONE}" class="loc-call">📞 Call</a>
+            <a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello NO.1 TV REPAIR IN NOIDA, I need ${BRAND} TV Repair in ${area}, ${CITY}`)}" target="_blank" class="loc-wa">WhatsApp</a>
+          </div>
+        </div>
+      `).join("");
+
+            loadMoreBtn.style.display = visibleCount < filteredLocations.length ? "inline-block" : "none";
+        }
+
+        document.getElementById("locSearch").addEventListener("input", e => {
+            const q = e.target.value.trim().toLowerCase();
+            filteredLocations = allLocations.filter(a => a.toLowerCase().includes(q));
+            visibleCount = 60;
+            renderLocations();
+        });
+
+        citySwitcher.addEventListener("change", e => {
+            CITY = e.target.value;
+            allLocations = buildLocations(CITY);
+            const q = document.getElementById("locSearch").value.trim().toLowerCase();
+            filteredLocations = q ? allLocations.filter(a => a.toLowerCase().includes(q)) : [...allLocations];
+            visibleCount = 60;
+            updateHeader();
+            renderLocations();
+        });
+
+        loadMoreBtn.addEventListener("click", () => {
+            visibleCount += 90;
+            renderLocations();
+        });
+
+        updateHeader();
+        renderLocations();
+    </script>
+</body>
+
+</html>
