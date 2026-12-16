@@ -2,7 +2,7 @@
     const SITE_URL = "https://www.no1tvrepairservice.site";
     const BUSINESS_NAME = "NO.1 TV REPAIR IN NOIDA";
     const PHONE = "+918700239344";
-    const EMAIL = "ssservicecentre15@gmail.com";
+    const EMAIL = "no1tvrepairservice@gmail.com";
     const LOGO_URL = `${SITE_URL}/image-removebg-preview (2).png`;
 
     const params = new URLSearchParams(window.location.search);
