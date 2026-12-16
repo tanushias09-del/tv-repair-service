@@ -44,7 +44,7 @@
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
       "name": "NO.1 TV REPAIR IN NOIDA",
-      "alternateName": "SS TV Repair Service",
+      "alternateName": "NO.1 TV REPAIR",
       "description": "NO.1 TV REPAIR IN NOIDA is an expert independent electronic repair facility specializing in LCD, LED, Android, and Smart Television repair. Serving the communities of Khora Colony, Pragati Vihar, Ghaziabad, and Noida Sector 62. We service all major brands including Sony, Samsung, LG, Mi, OnePlus, and TCL.",
       "image": "https://www.no1tvrepairservice.site/image-removebg-preview (2).png",
       "telephone": "+918700239344",
@@ -125,6 +125,12 @@
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <style>
+        html,
+        body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         ::-webkit-scrollbar {
             width: 8px;
         }
@@ -169,7 +175,8 @@
 
         .location-widget-wrap .search-box {
             position: relative;
-            width: 240px;
+            width: 100%;
+            max-width: 240px;
         }
 
         .location-widget-wrap .search-box span {
@@ -179,6 +186,7 @@
             transform: translateY(-50%);
             font-size: 13px;
             pointer-events: none;
+            color: #25383A;
         }
 
         .location-widget-wrap .search-box input,
@@ -199,7 +207,7 @@
         }
 
         .location-widget-wrap .city-select {
-            width: 185px;
+            max-width: 185px;
             padding: 0 12px;
             cursor: pointer;
         }
@@ -306,6 +314,11 @@
         }
 
         @media (max-width: 639px) {
+            .location-widget-wrap .search-box,
+            .location-widget-wrap .city-select {
+                max-width: 100%;
+            }
+
             .location-widget-wrap .service-card {
                 max-width: 100%;
             }
@@ -318,22 +331,21 @@
     <header
         class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-theme-300/40 shadow-sm transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-20 items-center">
+            <div class="flex justify-between h-20 items-center gap-2">
 
-                <a href="/" class="flex-shrink-0 flex items-center gap-3 cursor-pointer">
+                <a href="/" class="flex items-center gap-2.5 sm:gap-3 cursor-pointer min-w-0">
                     <img src="image-removebg-preview (2).png" alt="NO.1 TV REPAIR IN NOIDA Logo"
-                        class="h-10 md:h-12 w-auto object-contain">
+                        class="h-9 sm:h-10 md:h-12 w-auto object-contain shrink-0">
 
-                    <div class="flex flex-col">
-                        <span class="font-extrabold text-xl md:text-2xl text-theme-900 tracking-tight leading-none">SS
-                            SERVICE CENTRE</span>
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-extrabold text-base sm:text-xl md:text-2xl text-theme-900 tracking-tight leading-tight truncate">NO.1 TV REPAIR SERVICE</span>
                         <span
-                            class="text-[10px] md:text-xs text-theme-700 font-semibold tracking-wide uppercase mt-1">Independent
+                            class="text-[10px] md:text-xs text-theme-700 font-semibold tracking-wide uppercase mt-0.5 truncate">Independent
                             TV Repair</span>
                     </div>
                 </a>
 
-                <nav class="hidden md:flex space-x-8 items-center">
+                <nav class="hidden md:flex space-x-8 items-center shrink-0">
                     <a href="#" class="text-theme-800 hover:text-theme-700 font-medium transition-colors">Home</a>
                     <a href="#services"
                         class="text-theme-800 hover:text-theme-700 font-medium transition-colors">Services</a>
@@ -350,7 +362,7 @@
                     </a>
                 </nav>
 
-                <div class="md:hidden flex items-center">
+                <div class="md:hidden flex items-center shrink-0">
                     <button id="mobile-menu-btn" onclick="toggleMenu()" aria-label="Toggle Menu"
                         class="text-theme-900 focus:outline-none p-2 bg-theme-100 rounded-full">
                         <i class="ph ph-list text-2xl"></i>
@@ -359,7 +371,7 @@
             </div>
         </div>
 
-        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-theme-300/40 shadow-lg absolute w-full">
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-theme-300/40 shadow-lg absolute w-full left-0">
             <div class="px-4 pt-2 pb-6 space-y-2">
                 <a href="#" onclick="toggleMenu()"
                     class="block w-full text-left px-4 py-3 text-base font-medium text-theme-900 hover:bg-theme-100 rounded-xl">Home</a>
@@ -372,7 +384,7 @@
                 <a href="#contact" onclick="toggleMenu()"
                     class="block w-full text-left px-4 py-3 text-base font-medium text-theme-900 hover:bg-theme-100 rounded-xl">Contact</a>
                 <a href="tel:+918700239344"
-                    class="mt-4 block w-full text-center bg-theme-accent text-theme-900 px-4 py-3 rounded-xl font-bold flex justify-center items-center gap-2">
+                    class="mt-4 w-full text-center bg-theme-accent text-theme-900 px-4 py-3 rounded-xl font-bold flex justify-center items-center gap-2">
                     <i class="ph-fill ph-phone"></i> Call +91 8700239344
                 </a>
             </div>
@@ -384,16 +396,16 @@
             class="relative bg-theme-100 overflow-hidden pt-12 pb-20 md:pt-20 md:pb-32 rounded-b-[3rem] md:rounded-b-[5rem] border-b border-theme-300/30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                    <div class="space-y-8 text-center lg:text-left">
+                    <div class="space-y-8 text-center lg:text-left min-w-0">
                         <span
-                            class="inline-block py-1.5 px-4 rounded-full bg-theme-900 text-theme-accent text-sm font-bold uppercase tracking-wider soft-shadow">
+                            class="inline-block py-1.5 px-4 rounded-full bg-theme-900 text-theme-accent text-xs sm:text-sm font-bold uppercase tracking-wider soft-shadow">
                             NO.1 TV REPAIR IN NOIDA
                         </span>
                         <h1
-                            class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-theme-900 leading-tight tracking-tight">
+                            class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-theme-900 leading-tight tracking-tight">
                             Professional TV Repair Service in <span class="text-theme-700 block mt-2">Ghaziabad</span>
                         </h1>
-                        <p class="text-lg md:text-xl text-theme-800 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        <p class="text-base sm:text-lg md:text-xl text-theme-800 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
                             Reliable, independent repair for major TV brands in Khora Colony & NOIDA SEC-62. We bring
                             your screens back to life.
                         </p>
@@ -402,7 +414,7 @@
                             <p class="text-xs font-bold text-theme-700 mb-3 uppercase tracking-widest">Supporting
                                 Major Brands</p>
                             <div
-                                class="flex flex-wrap justify-center lg:justify-start gap-2 text-sm text-theme-900 font-semibold">
+                                class="flex flex-wrap justify-center lg:justify-start gap-2 text-xs sm:text-sm text-theme-900 font-semibold">
                                 <span class="bg-white/80 border border-theme-300/50 px-3 py-1 rounded-full">SONY</span>
                                 <span
                                     class="bg-white/80 border border-theme-300/50 px-3 py-1 rounded-full">SAMSUNG</span>
@@ -433,7 +445,7 @@
                     </div>
 
                     <!-- Hero Visual -->
-                    <div class="flex justify-center relative mt-12 lg:mt-0 w-full px-2 sm:px-0">
+                    <div class="flex justify-center relative mt-8 lg:mt-0 w-full px-2 sm:px-0 min-w-0">
                         <div
                             class="relative w-full max-w-lg aspect-square rounded-[2rem] lg:rounded-[3rem] overflow-hidden soft-shadow border-[4px] lg:border-[8px] border-white z-10 transform hover:scale-[1.02] transition-transform duration-500 bg-theme-800 flex items-center justify-center">
 
@@ -479,7 +491,7 @@
             <div class="container">
                 <div class="filter-bar">
                     <div class="search-box">
-                        <span>🔍</span>
+                        <span><i class="ph ph-magnifying-glass"></i></span>
                         <input type="text" id="searchInput" placeholder="Search Delhi, Noida, Ghaziabad" />
                     </div>
 
@@ -677,12 +689,12 @@
                 <div
                     class="grid grid-cols-1 lg:grid-cols-5 gap-0 bg-white rounded-[2rem] md:rounded-[3rem] soft-shadow overflow-hidden border border-theme-300/50">
                     <div
-                        class="lg:col-span-2 bg-theme-900 text-white p-10 md:p-16 flex flex-col justify-between relative overflow-hidden">
+                        class="lg:col-span-2 bg-theme-900 text-white p-6 sm:p-10 md:p-16 flex flex-col justify-between relative overflow-hidden min-w-0">
                         <div
                             class="absolute -right-20 -bottom-20 w-64 h-64 bg-theme-700 rounded-full blur-3xl opacity-40">
                         </div>
 
-                        <div class="relative z-10">
+                        <div class="relative z-10 min-w-0">
                             <h3 class="text-3xl font-bold mb-10 text-theme-300">Contact Info</h3>
 
                             <div class="space-y-10">
@@ -691,11 +703,11 @@
                                         class="bg-theme-800 p-4 rounded-2xl shrink-0 group-hover:bg-theme-700 transition-colors">
                                         <i class="ph-fill ph-phone text-2xl text-theme-accent"></i>
                                     </div>
-                                    <div>
+                                    <div class="min-w-0">
                                         <p class="text-xs text-theme-300 mb-1 uppercase tracking-wider font-semibold">
                                             Phone & WhatsApp</p>
                                         <a href="tel:+918700239344"
-                                            class="text-2xl font-bold hover:text-theme-accent transition-colors">+91
+                                            class="text-xl sm:text-2xl font-bold hover:text-theme-accent transition-colors">+91
                                             8700239344</a>
                                     </div>
                                 </div>
@@ -705,11 +717,11 @@
                                         class="bg-theme-800 p-4 rounded-2xl shrink-0 group-hover:bg-theme-700 transition-colors">
                                         <i class="ph-fill ph-envelope-simple text-2xl text-theme-accent"></i>
                                     </div>
-                                    <div>
+                                    <div class="min-w-0">
                                         <p class="text-xs text-theme-300 mb-1 uppercase tracking-wider font-semibold">
                                             Email</p>
                                         <a href="mailto:ssservicecentre15@gmail.com"
-                                            class="text-lg font-medium hover:text-theme-accent transition-colors break-all">ssservicecentre15@gmail.com</a>
+                                            class="text-base sm:text-lg font-medium hover:text-theme-accent transition-colors break-all">ssservicecentre15@gmail.com</a>
                                     </div>
                                 </div>
 
@@ -718,10 +730,10 @@
                                         class="bg-theme-800 p-4 rounded-2xl shrink-0 group-hover:bg-theme-700 transition-colors">
                                         <i class="ph-fill ph-map-pin text-2xl text-theme-accent"></i>
                                     </div>
-                                    <div>
+                                    <div class="min-w-0">
                                         <p class="text-xs text-theme-300 mb-1 uppercase tracking-wider font-semibold">
                                             Address</p>
-                                        <p class="text-lg font-medium leading-relaxed">
+                                        <p class="text-base sm:text-lg font-medium leading-relaxed">
                                             Pragati Vihar, Khora Colony,<br>
                                             Ghaziabad - 201307,<br>
                                             NOIDA SEC-62,<br>
@@ -733,7 +745,7 @@
                         </div>
                     </div>
 
-                    <div class="lg:col-span-3 p-10 md:p-16">
+                    <div class="lg:col-span-3 p-6 sm:p-10 md:p-16 min-w-0">
                         <h3 class="text-2xl font-bold mb-8 text-theme-900">Request a Callback</h3>
 
                         <form id="whatsappForm" class="space-y-6">
@@ -798,7 +810,7 @@
     <footer class="bg-theme-900 text-theme-100 pt-16 pb-12 rounded-t-[3rem] md:rounded-t-[5rem]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
-                <div class="lg:col-span-1">
+                <div class="lg:col-span-1 min-w-0">
                     <h3 class="text-2xl font-extrabold text-white mb-4">NO.1 TV REPAIR IN NOIDA</h3>
                     <p class="text-sm text-theme-300 mb-6 leading-relaxed">Independent LCD, LED & Smart TV Repair
                         Service in Ghaziabad and NOIDA SEC-62.</p>
@@ -808,8 +820,8 @@
                             8700239344</p>
                         <p class="flex items-center gap-3"><i
                                 class="ph-fill ph-whatsapp-logo text-xl text-theme-accent"></i> +91 8700239344</p>
-                        <p class="flex items-center gap-3"><i
-                                class="ph-fill ph-envelope-simple text-xl text-theme-accent"></i>
+                        <p class="flex items-center gap-3 break-all"><i
+                                class="ph-fill ph-envelope-simple text-xl text-theme-accent shrink-0"></i>
                             ssservicecentre15@gmail.com</p>
                     </div>
                 </div>
@@ -878,16 +890,16 @@
         </div>
     </footer>
 
-    <div class="fixed bottom-6 right-6 flex flex-col gap-3 z-50">
+    <div class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 flex flex-col gap-3 z-50">
         <a href="https://wa.me/918700239344" target="_blank" rel="noopener noreferrer"
-            class="w-14 h-14 bg-[#25D366] text-white rounded-full shadow-lg flex items-center justify-center hover:bg-[#1ebe5c] transition-transform hover:scale-110 focus:outline-none"
+            class="w-12 h-12 sm:w-14 sm:h-14 bg-[#25D366] text-white rounded-full shadow-lg flex items-center justify-center hover:bg-[#1ebe5c] transition-transform hover:scale-110 focus:outline-none"
             aria-label="Chat on WhatsApp">
-            <i class="ph-fill ph-whatsapp-logo text-3xl"></i>
+            <i class="ph-fill ph-whatsapp-logo text-2xl sm:text-3xl"></i>
         </a>
         <a href="tel:+918700239344"
-            class="w-14 h-14 bg-theme-accent text-theme-900 rounded-full shadow-lg flex items-center justify-center hover:bg-[#d18219] transition-transform hover:scale-110 focus:outline-none"
+            class="w-12 h-12 sm:w-14 sm:h-14 bg-theme-accent text-theme-900 rounded-full shadow-lg flex items-center justify-center hover:bg-[#d18219] transition-transform hover:scale-110 focus:outline-none"
             aria-label="Call Now">
-            <i class="ph-fill ph-phone text-3xl"></i>
+            <i class="ph-fill ph-phone text-2xl sm:text-3xl"></i>
         </a>
     </div>
 
@@ -958,19 +970,20 @@
                     (item) => `
           <div class="service-card" onclick="window.location.href='${item.detailsUrl}'">
             <div>
-              <div class="city-tag">📍 CITY</div>
+              <div class="city-tag">CITY</div>
               <h3 class="card-title">TV Repair Service in ${item.city}</h3>
               <p class="card-desc">
                 Start here: choose ${item.city}, then select brand and view local areas.
               </p>
             </div>
             <div class="actions" onclick="event.stopPropagation()">
-              <a href="tel:${item.phone}" class="call-btn"><span>📞</span> Call</a>
+              <a href="tel:${item.phone}" class="call-btn"><i class="ph-fill ph-phone"></i> Call</a>
               <a
                 href="https://wa.me/${item.whatsapp}?text=${encodeURIComponent(
                         `Hello, I need TV Repair Service in ${item.city}`
                     )}"
                 target="_blank"
+                rel="noopener noreferrer"
                 class="whatsapp-btn"
               >
                 WhatsApp
