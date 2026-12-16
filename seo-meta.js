@@ -8,7 +8,7 @@
     const params = new URLSearchParams(window.location.search);
     const city = params.get("city");
     const brand = params.get("brand");
-    const path = window.location.pathname.split("/").pop() || "ss.html";
+    const path = window.location.pathname.split("/").pop() || "index.html";
 
     // Dynamic Title & Description based on current page/city/brand
     let dynamicTitle = document.title;
