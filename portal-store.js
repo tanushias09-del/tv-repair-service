@@ -1,4 +1,7 @@
-// NO.1 TV REPAIR IN NOIDA - Secure Portal Store & Device-Bound Auth Engine
+// NO.1 TV REPAIR IN NOIDA - Cloud-Synced Portal Store & Device-Bound Auth Engine
+const SUPABASE_URL = 'https://yvrirdnffoqjnbjmheha.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_hw_njbOJFPTbl_7eXNPjxQ_1gkoCuRs';
+
 const STORE_KEYS = {
     ADMIN_HASH: 'no1tv_admin_pass_hash_v2',
     SESSION: 'no1tv_active_session_v1',
@@ -6,6 +9,13 @@ const STORE_KEYS = {
     JOBS: 'no1tv_jobs_v1',
     SETTINGS: 'no1tv_settings_v1'
 };
+
+const SYNCED_KEYS = [
+    STORE_KEYS.ADMIN_HASH,
+    STORE_KEYS.TECHS,
+    STORE_KEYS.JOBS,
+    STORE_KEYS.SETTINGS
+];
 
 const DEVICE_KEY = 'no1tv_device_id_v1';
 
@@ -28,15 +38,80 @@ function getDeviceId() {
     return id;
 }
 
+// --- Supabase Cloud Sync Helpers ---
+async function pushKeyToCloud(key, parsedValue) {
+    try {
+        await fetch(`${SUPABASE_URL}/rest/v1/portal_store`, {
+            method: 'POST',
+            headers: {
+                'apikey': SUPABASE_KEY,
+                'Content-Type': 'application/json',
+                'Prefer': 'resolution=merge-duplicates'
+            },
+            body: JSON.stringify({
+                key: key,
+                value: parsedValue,
+                updated_at: new Date().toISOString()
+            })
+        });
+    } catch (err) {
+        console.warn('Cloud save failed, keeping local copy:', err);
+    }
+}
+
+async function pullAllFromCloud() {
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/portal_store?select=key,value`, {
+            method: 'GET',
+            headers: {
+                'apikey': SUPABASE_KEY
+            }
+        });
+        if (!res.ok) return false;
+        const rows = await res.json();
+        if (!Array.isArray(rows)) return false;
+
+        let changed = false;
+        for (const row of rows) {
+            if (SYNCED_KEYS.includes(row.key)) {
+                const serialized = (row.key === STORE_KEYS.ADMIN_HASH)
+                    ? String(row.value)
+                    : JSON.stringify(row.value);
+                if (localStorage.getItem(row.key) !== serialized) {
+                    localStorage.setItem(row.key, serialized);
+                    changed = true;
+                }
+            }
+        }
+
+        // Instant Technician Revocation Check
+        const sessionRaw = localStorage.getItem(STORE_KEYS.SESSION);
+        if (sessionRaw) {
+            const session = JSON.parse(sessionRaw);
+            if (session && session.role === 'technician') {
+                const tech = getTechnicians().find(t => t.id === session.techId);
+                if (!tech || tech.active === false) {
+                    localStorage.removeItem(STORE_KEYS.SESSION);
+                    if (!window.location.pathname.endsWith('staff-login.html')) {
+                        window.location.replace('staff-login.html');
+                    }
+                }
+            }
+        }
+        return changed;
+    } catch (err) {
+        console.warn('Cloud sync skipped:', err);
+        return false;
+    }
+}
+
 function initStore() {
     getDeviceId();
-    // Purana default admin123 cache hata do
     localStorage.removeItem('no1tv_admin_pass_hash_v1');
 
     if (!localStorage.getItem(STORE_KEYS.ADMIN_HASH)) {
         localStorage.setItem(STORE_KEYS.ADMIN_HASH, DEFAULT_ADMIN_HASH);
     }
-
     if (!localStorage.getItem(STORE_KEYS.TECHS)) {
         localStorage.setItem(STORE_KEYS.TECHS, JSON.stringify([]));
     }
@@ -50,6 +125,10 @@ function initStore() {
             qrImageData: ''
         }));
     }
+
+    // Page load hote hi cloud se latest data lao aur har 10 second mein check karo
+    pullAllFromCloud();
+    setInterval(pullAllFromCloud, 10000);
 }
 
 initStore();
@@ -64,6 +143,7 @@ function getTechnicians() {
 
 function saveTechnicians(list) {
     localStorage.setItem(STORE_KEYS.TECHS, JSON.stringify(list));
+    pushKeyToCloud(STORE_KEYS.TECHS, list);
 }
 
 function getJobs() {
@@ -76,6 +156,7 @@ function getJobs() {
 
 function saveJobs(list) {
     localStorage.setItem(STORE_KEYS.JOBS, JSON.stringify(list));
+    pushKeyToCloud(STORE_KEYS.JOBS, list);
 }
 
 function getSettings() {
@@ -92,6 +173,7 @@ function getSettings() {
 
 function saveSettings(obj) {
     localStorage.setItem(STORE_KEYS.SETTINGS, JSON.stringify(obj));
+    pushKeyToCloud(STORE_KEYS.SETTINGS, obj);
 }
 
 function setDeviceSession(payload) {
@@ -104,6 +186,7 @@ function setDeviceSession(payload) {
 }
 
 async function loginAdmin(password) {
+    await pullAllFromCloud();
     const clean = (password || '').trim();
     const hash = await sha256(clean);
     const storedHash = localStorage.getItem(STORE_KEYS.ADMIN_HASH) || DEFAULT_ADMIN_HASH;
@@ -126,6 +209,7 @@ async function changeAdminPassword(oldPassword, newPassword) {
     }
     const newHash = await sha256(newPassword.trim());
     localStorage.setItem(STORE_KEYS.ADMIN_HASH, newHash);
+    await pushKeyToCloud(STORE_KEYS.ADMIN_HASH, newHash);
     return { success: true, message: 'Admin password updated successfully.' };
 }
 
