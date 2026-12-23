@@ -30,7 +30,7 @@ function getDeviceId() {
 
 function initStore() {
     getDeviceId();
-     if (!localStorage.getItem(STORE_KEYS.ADMIN_HASH)) {
+    if (!localStorage.getItem(STORE_KEYS.ADMIN_HASH)) {
         localStorage.setItem(STORE_KEYS.ADMIN_HASH, DEFAULT_ADMIN_HASH);
     }
 
@@ -105,8 +105,7 @@ async function loginAdmin(password) {
     const hash = await sha256(clean);
     const storedHash = localStorage.getItem(STORE_KEYS.ADMIN_HASH) || DEFAULT_ADMIN_HASH;
 
-    if (hash === storedHash || hash === DEFAULT_ADMIN_HASH) {
-        localStorage.setItem(STORE_KEYS.ADMIN_HASH, hash);
+    if (hash === storedHash) {
         setDeviceSession({
             role: 'admin',
             name: 'Super Admin'
