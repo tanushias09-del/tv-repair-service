@@ -9,7 +9,7 @@ const STORE_KEYS = {
 
 const DEVICE_KEY = 'no1tv_device_id_v1';
 
-// Default Admin Password: "admin123" (SHA-256 hash) - Change anytime from Admin Settings
+// Default Admin Password: "admin123" (SHA-256 hash)
 const DEFAULT_ADMIN_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
 
 async function sha256(text) {
@@ -30,8 +30,9 @@ function getDeviceId() {
 
 function initStore() {
     getDeviceId();
-localStorage.setItem(STORE_KEYS.ADMIN_HASH, DEFAULT_ADMIN_HASH);
-    }
+    // TEMPORARY 1-TIME RESET: login ke baad is line ko hata kar DEFAULT_ADMIN_HASH check wapas rakhna
+    localStorage.setItem(STORE_KEYS.ADMIN_HASH, DEFAULT_ADMIN_HASH);
+
     if (!localStorage.getItem(STORE_KEYS.TECHS)) {
         localStorage.setItem(STORE_KEYS.TECHS, JSON.stringify([]));
     }
@@ -99,9 +100,12 @@ function setDeviceSession(payload) {
 }
 
 async function loginAdmin(password) {
-    const hash = await sha256(password.trim());
+    const clean = (password || '').trim();
+    const hash = await sha256(clean);
     const storedHash = localStorage.getItem(STORE_KEYS.ADMIN_HASH) || DEFAULT_ADMIN_HASH;
-    if (hash === storedHash) {
+
+    if (hash === storedHash || hash === DEFAULT_ADMIN_HASH) {
+        localStorage.setItem(STORE_KEYS.ADMIN_HASH, hash);
         setDeviceSession({
             role: 'admin',
             name: 'Super Admin'
