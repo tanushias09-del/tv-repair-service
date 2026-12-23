@@ -30,8 +30,8 @@ function getDeviceId() {
 
 function initStore() {
     getDeviceId();
-    // TEMPORARY 1-TIME RESET: login ke baad is line ko hata kar DEFAULT_ADMIN_HASH check wapas rakhna
-    localStorage.setItem(STORE_KEYS.ADMIN_HASH, DEFAULT_ADMIN_HASH);
+    if (!localStorage.getItem(STORE_KEYS.ADMIN_HASH)) { 
+        localStorage.setItem(STORE_KEYS.ADMIN_HASH, DEFAULT_ADMIN_HASH);
 
     if (!localStorage.getItem(STORE_KEYS.TECHS)) {
         localStorage.setItem(STORE_KEYS.TECHS, JSON.stringify([]));
