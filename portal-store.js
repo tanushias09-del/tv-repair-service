@@ -1,6 +1,6 @@
 // NO.1 TV REPAIR IN NOIDA - Secure Portal Store & Device-Bound Auth Engine
 const STORE_KEYS = {
-    ADMIN_HASH: 'no1tv_admin_pass_hash_v1',
+    ADMIN_HASH: 'no1tv_admin_pass_hash_v2',
     SESSION: 'no1tv_active_session_v1',
     TECHS: 'no1tv_technicians_v1',
     JOBS: 'no1tv_jobs_v1',
@@ -9,8 +9,8 @@ const STORE_KEYS = {
 
 const DEVICE_KEY = 'no1tv_device_id_v1';
 
-// Default Admin Password: "admin123" (SHA-256 hash)
-const DEFAULT_ADMIN_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
+// Permanent Admin Password (SHA-256 hash)
+const DEFAULT_ADMIN_HASH = '04609c0c7b146cba2c788b6606e8c9ae6e15bbb5092eda048684b541dee2b362';
 
 async function sha256(text) {
     const msgBuffer = new TextEncoder().encode(text);
@@ -30,6 +30,9 @@ function getDeviceId() {
 
 function initStore() {
     getDeviceId();
+    // Purana default admin123 cache hata do
+    localStorage.removeItem('no1tv_admin_pass_hash_v1');
+
     if (!localStorage.getItem(STORE_KEYS.ADMIN_HASH)) {
         localStorage.setItem(STORE_KEYS.ADMIN_HASH, DEFAULT_ADMIN_HASH);
     }
