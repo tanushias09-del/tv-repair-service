@@ -95,13 +95,13 @@ async function loginAdmin(password) {
 
 async function changeAdminPassword(oldPassword, newPassword) {
     const ok = await loginAdmin(oldPassword);
-    if (!ok) return { success: false, message: 'Purana password galat hai.' };
+    if (!ok) return { success: false, message: 'Current password is incorrect.' };
     if (!newPassword || newPassword.trim().length < 6) {
-        return { success: false, message: 'Naya password kam se kam 6 characters ka rakhein.' };
+        return { success: false, message: 'New password must be at least 6 characters.' };
     }
     const newHash = await sha256(newPassword.trim());
     localStorage.setItem(STORE_KEYS.ADMIN_HASH, newHash);
-    return { success: true, message: 'Admin password safely update ho gaya hai.' };
+    return { success: true, message: 'Admin password updated successfully.' };
 }
 
 function loginTechnician(username, password) {
@@ -110,10 +110,10 @@ function loginTechnician(username, password) {
     const techs = getTechnicians();
     const found = techs.find(t => t.username.toLowerCase() === u && t.password === p);
     if (!found) {
-        return { success: false, message: 'Invalid Username ya Password. Sirf Admin dwara diya gaya ID/Password hi kaam karega.' };
+        return { success: false, message: 'Invalid username or password. Only admin-issued credentials are accepted.' };
     }
     if (found.active === false) {
-        return { success: false, message: 'Aapki ID Admin dwara temporarily deactivate ki gayi hai.' };
+        return { success: false, message: 'Your account has been deactivated by the administrator.' };
     }
     const session = {
         role: 'technician',
@@ -159,3 +159,4 @@ function formatCleanPhone(phone) {
     if (digits.length === 12 && digits.startsWith('91')) return digits;
     return digits;
 }
+
