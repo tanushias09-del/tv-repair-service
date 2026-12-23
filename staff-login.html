@@ -58,7 +58,7 @@
                     <i class="ph-fill ph-lock-key text-3xl"></i>
                 </div>
                 <h1 class="text-2xl font-extrabold">Restricted Staff Access</h1>
-                <p class="text-xs text-theme-300 mt-1.5">Customers ke liye login nahi hai. Sirf Admin aur Registered Technicians hi login kar sakte hain.</p>
+                <p class="text-xs text-theme-300 mt-1.5">Customer accounts are not supported. Access is restricted to authorized administrators and assigned technicians.</p>
             </div>
 
             <!-- Role Switcher Tabs -->
@@ -87,7 +87,7 @@
                             <i class="ph ph-user absolute left-4 top-1/2 -translate-y-1/2 text-theme-700 text-lg"></i>
                             <input type="text" id="techUsername" required autocomplete="off"
                                 class="w-full bg-theme-50 pl-11 pr-4 py-3.5 rounded-xl border border-theme-300 focus:ring-2 focus:ring-theme-700 outline-none text-sm font-medium"
-                                placeholder="Admin dwara diya gaya username">
+                                placeholder="Enter assigned username">
                         </div>
                     </div>
 
@@ -110,7 +110,7 @@
                     </button>
 
                     <p class="text-[11px] text-center text-theme-800 bg-theme-50 p-3 rounded-xl border border-theme-300/40">
-                        Naya account banane ka option public nahi hai. Apna ID & Password lene ke liye Admin se sampark karein.
+                        Public registration is disabled. Contact the administrator for your login credentials.
                     </p>
                 </form>
 
@@ -127,7 +127,7 @@
                                 <i class="ph ph-eye text-lg"></i>
                             </button>
                         </div>
-                        <p class="text-[11px] text-theme-700 mt-2">Default first-time password: <code class="bg-theme-100 px-1.5 py-0.5 rounded font-bold">admin123</code> (Login ke baad Settings se change kar lein)</p>
+                        <p class="text-[11px] text-theme-700 mt-2">Default first-time password: <code class="bg-theme-100 px-1.5 py-0.5 rounded font-bold">admin123</code> (Update this in Settings after first login)</p>
                     </div>
 
                     <button type="submit"
@@ -145,7 +145,6 @@
 
     <script src="portal-store.js"></script>
     <script>
-        // Redirect if already logged in
         const existingSession = getSession();
         if (existingSession) {
             if (existingSession.role === 'admin') window.location.replace('admin.html');
@@ -202,7 +201,7 @@
             if (ok) {
                 window.location.replace('admin.html');
             } else {
-                showError('Galat Admin Password. Kripya sahi password dalein.');
+                showError('Invalid administrator password. Please try again.');
             }
         });
     </script>
