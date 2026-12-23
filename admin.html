@@ -166,7 +166,7 @@
 
                         <div>
                             <label class="block text-xs font-bold uppercase text-theme-800 mb-1.5">Complaint / Problem Details *</label>
-                            <textarea id="cIssue" rows="3" required placeholder="e.g. Sound aa rahi hai par display black hai (Backlight issue)"
+                            <textarea id="cIssue" rows="3" required placeholder="e.g. Sound working, no display (Backlight issue)"
                                 class="w-full bg-theme-50 px-4 py-3 rounded-xl border border-theme-300 text-sm outline-none focus:ring-2 focus:ring-theme-700 resize-none"></textarea>
                         </div>
 
@@ -176,7 +176,7 @@
                                 <option value="">-- Choose Technician --</option>
                             </select>
                             <p id="noTechWarning" class="hidden text-xs text-red-600 font-semibold mt-2">
-                                Abhi koi active technician nahi hai. Pehle "3. Hire & Manage Technicians" tab se technician add karein.
+                                No active technicians available. Add one under "3. Hire & Manage Technicians".
                             </p>
                         </div>
 
@@ -194,18 +194,18 @@
                             <i class="ph-fill ph-lock-key"></i> Fraud-Proof Workflow
                         </h3>
                         <ol class="space-y-3 text-xs text-theme-100 leading-relaxed list-decimal pl-4">
-                            <li><strong>Assign Job:</strong> Form bharte hi system 2 secret codes banata hai — <strong>Visit OTP</strong> aur <strong>Drop OTP</strong> (jo technician ko nahi dikhte).</li>
-                            <li><strong>Send to Tech:</strong> Click karte hi technician ka WhatsApp khulega aur complaint details send ho jayengi.</li>
-                            <li><strong>Customer OTP Portal:</strong> Tab 2 se aap customer ko <em>"Thank you for contacting"</em> + <strong>Visit OTP</strong> bhejenge.</li>
-                            <li><strong>Home Verification:</strong> Technician customer ke ghar jaakar Visit OTP dalega aur <strong>TV ki live photo</strong> upload karega.</li>
-                            <li><strong>Drop & Razorpay QR:</strong> TV drop karte waqt customer aapko <strong>Drop OTP</strong> batayega -> Technician portal mein aapka <strong>Razorpay QR</strong> khul jayega (ya Cash option).</li>
+                            <li><strong>Assign Job:</strong> Submitting generates two verification codes — <strong>Visit OTP</strong> and <strong>Drop OTP</strong> (hidden from technicians).</li>
+                            <li><strong>Send to Tech:</strong> Opens the technician's WhatsApp chat with the pre-filled complaint brief.</li>
+                            <li><strong>Customer OTP Portal:</strong> Dispatch the thank-you message and <strong>Visit OTP</strong> to the customer from Tab 2.</li>
+                            <li><strong>Home Verification:</strong> Technician verifies the Visit OTP on-site and uploads a live TV photograph.</li>
+                            <li><strong>Drop & Razorpay QR:</strong> On delivery, the customer provides the <strong>Drop OTP</strong> to unlock the Razorpay QR or Cash confirmation.</li>
                         </ol>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- SECTION 2: ADMIN-ONLY CUSTOMER OTP & VERIFICATION PORTAL (HIDDEN FROM TECHNICIANS) -->
+        <!-- SECTION 2: ADMIN-ONLY CUSTOMER OTP & VERIFICATION PORTAL -->
         <section id="sec-customerPortal" class="admin-section hidden space-y-6">
             <div class="bg-white rounded-3xl p-6 sm:p-8 border border-theme-300/60 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-theme-100">
@@ -214,7 +214,7 @@
                             <i class="ph-fill ph-eye-slash"></i> ADMIN ONLY • TECHNICIANS CANNOT ACCESS THIS PORTAL
                         </span>
                         <h2 class="text-2xl font-extrabold text-theme-900">Customer Thank You, Visit OTP & Drop OTP Control</h2>
-                        <p class="text-sm text-theme-800 mt-1">Yahan se aap har customer ko WhatsApp par Thank You + Visit OTP aur repair ke baad Drop OTP bhej sakte hain, aur technician ki upload ki hui TV photo & payment check kar sakte hain.</p>
+                        <p class="text-sm text-theme-800 mt-1">Send thank-you messages, Visit OTPs, and Drop OTPs via WhatsApp, and review uploaded TV photos and payment status.</p>
                     </div>
                 </div>
 
@@ -222,13 +222,13 @@
             </div>
         </section>
 
-        <!-- SECTION 3: HIRE & MANAGE TECHNICIANS (EDITABLE BY ADMIN) -->
+        <!-- SECTION 3: HIRE & MANAGE TECHNICIANS -->
         <section id="sec-technicians" class="admin-section hidden">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <!-- Hire / Edit Technician Form -->
                 <div class="bg-white rounded-3xl p-6 sm:p-8 border border-theme-300/60 shadow-sm h-fit">
                     <h2 id="techFormTitle" class="text-xl font-extrabold text-theme-900 mb-1">Hire New Technician</h2>
-                    <p class="text-xs text-theme-800 mb-6">Yahan se aap technician ka username aur password banayenge jisse wo login karega.</p>
+                    <p class="text-xs text-theme-800 mb-6">Create and manage the username and password used by each technician to sign in.</p>
 
                     <form id="techManageForm" class="space-y-4">
                         <input type="hidden" id="editTechId">
@@ -285,7 +285,7 @@
                 <!-- Razorpay QR / UPI Setup -->
                 <div class="bg-white rounded-3xl p-6 sm:p-8 border border-theme-300/60 shadow-sm">
                     <h2 class="text-xl font-extrabold text-theme-900 mb-2">Razorpay QR & Payment Setup</h2>
-                    <p class="text-xs text-theme-800 mb-6">Jab technician TV drop karega aur customer Online payment chunega, toh technician ke screen par yahi Razorpay QR open hoga taaki paisa seedha aapke account mein aaye.</p>
+                    <p class="text-xs text-theme-800 mb-6">When the technician selects Online payment at drop-off, this Razorpay QR code is displayed for settlement.</p>
 
                     <form id="paymentSettingsForm" class="space-y-4">
                         <div>
@@ -302,7 +302,7 @@
                             <label class="block text-xs font-bold uppercase text-theme-800 mb-1">Upload Your Razorpay QR Code Image (Optional)</label>
                             <input type="file" id="setQrFile" accept="image/*"
                                 class="w-full bg-theme-50 px-4 py-2.5 rounded-xl border border-theme-300 text-xs">
-                            <p class="text-[11px] text-theme-700 mt-1">Agar image upload nahi karenge toh system aapki UPI ID se automatic dynamic amount wala QR code bana kar dikhayega.</p>
+                            <p class="text-[11px] text-theme-700 mt-1">If no QR image is uploaded, a dynamic UPI QR code is generated automatically from your UPI ID and payable amount.</p>
                         </div>
 
                         <div id="qrPreviewBox" class="p-4 bg-theme-50 rounded-2xl border border-theme-300 text-center">
@@ -319,7 +319,7 @@
                 <!-- Change Admin Password -->
                 <div class="bg-white rounded-3xl p-6 sm:p-8 border border-theme-300/60 shadow-sm h-fit">
                     <h2 class="text-xl font-extrabold text-theme-900 mb-2">Change Admin Login Password</h2>
-                    <p class="text-xs text-theme-800 mb-6">Apne Admin Control Room ko secure rakhne ke liye strong password set karein.</p>
+                    <p class="text-xs text-theme-800 mb-6">Set a strong password to protect the Admin Control Room.</p>
 
                     <form id="adminPassChangeForm" class="space-y-4">
                         <div>
@@ -344,7 +344,6 @@
 
     <script src="portal-store.js"></script>
     <script>
-        // Enforce Admin Session Strictly
         const adminSession = requireRole('admin');
 
         function showSection(name) {
@@ -363,13 +362,11 @@
             const techs = getTechnicians();
             const jobs = getJobs();
 
-            // Stats
             document.getElementById('statTotalJobs').textContent = jobs.length;
             document.getElementById('statActiveJobs').textContent = jobs.filter(j => j.status !== 'COMPLETED').length;
             document.getElementById('statCompletedJobs').textContent = jobs.filter(j => j.status === 'COMPLETED').length;
             document.getElementById('statTechCount').textContent = techs.filter(t => t.active !== false).length;
 
-            // Populate Technician Dropdown in Dispatch Form
             const select = document.getElementById('cTechSelect');
             const activeTechs = techs.filter(t => t.active !== false);
             select.innerHTML = '<option value="">-- Choose Technician --</option>' +
@@ -393,7 +390,7 @@
             const techs = getTechnicians();
             const tech = techs.find(t => t.id === techId);
             if (!tech) {
-                alert('Kripya pehle ek valid Technician select karein.');
+                alert('Please select a valid technician first.');
                 return;
             }
 
@@ -416,7 +413,7 @@
                 techPhone: tech.phone,
                 visitOtp: visitOtp,
                 dropOtp: dropOtp,
-                status: 'ASSIGNED', // ASSIGNED -> VISITED_VERIFIED -> COMPLETED
+                status: 'ASSIGNED',
                 visitVerifiedAt: null,
                 tvPhotoData: '',
                 completedAt: null,
@@ -428,27 +425,16 @@
             jobs.unshift(newJob);
             saveJobs(jobs);
 
-            // Build WhatsApp Message for Technician (OTPs NOT included so technician must ask customer)
             const techWaNumber = formatCleanPhone(tech.phone);
-            const waText = `*NEW TV REPAIR COMPLAINT (${newJob.id})*
-` +
-                `*NO.1 TV REPAIR IN NOIDA*
-
-` +
-                `*Customer:* ${newJob.customerName}
-` +
-                `*Phone:* ${newJob.customerPhone}
-` +
-                `*Address:* ${newJob.address}
-` +
-                `*TV Details:* ${newJob.tvBrand} (${newJob.tvType})
-` +
-                `*Complaint:* ${newJob.issue}
-` +
-                `*Est. Charge:* ₹${newJob.amount}
-
-` +
-                `*IMPORTANT:* Customer ke ghar pahunch kar apne Technician Panel me login karein, Customer se *Visit OTP* lekar verify karein aur TV ki photo upload karein.`;
+            const waText = `*NEW TV REPAIR COMPLAINT (${newJob.id})*\n` +
+                `*NO.1 TV REPAIR IN NOIDA*\n\n` +
+                `*Customer:* ${newJob.customerName}\n` +
+                `*Phone:* ${newJob.customerPhone}\n` +
+                `*Address:* ${newJob.address}\n` +
+                `*TV Details:* ${newJob.tvBrand} (${newJob.tvType})\n` +
+                `*Complaint:* ${newJob.issue}\n` +
+                `*Est. Charge:* ₹${newJob.amount}\n\n` +
+                `*ACTION REQUIRED:* Sign in to the Technician Panel on arrival, verify the customer's *Visit OTP*, and upload a live TV photo.`;
 
             window.open(`https://wa.me/${techWaNumber}?text=${encodeURIComponent(waText)}`, '_blank');
 
@@ -463,38 +449,24 @@
             const jobs = getJobs();
 
             if (!jobs.length) {
-                container.innerHTML = `<div class="text-center py-12 bg-theme-50 rounded-2xl border border-theme-300/50 text-theme-800 text-sm">Abhi koi complaint assign nahi hui hai. Tab 1 se nayi complaint assign karein.</div>`;
+                container.innerHTML = `<div class="text-center py-12 bg-theme-50 rounded-2xl border border-theme-300/50 text-theme-800 text-sm">No complaints assigned yet. Dispatch a complaint from Tab 1.</div>`;
                 return;
             }
 
             container.innerHTML = jobs.map(job => {
                 const custWa = formatCleanPhone(job.customerPhone);
 
-                // Message 1: Thank you + Visit OTP
-                const thankYouVisitMsg = `Namaste *${job.customerName}* ji,
+                const thankYouVisitMsg = `Hello *${job.customerName}*,\n\n` +
+                    `*Thank you for contacting NO.1 TV REPAIR IN NOIDA!*\n` +
+                    `Your service request (*${job.id}*) is confirmed. Technician *${job.techName}* (${job.techPhone}) is assigned to visit your address.\n\n` +
+                    `*Home Visit Verification OTP:* *${job.visitOtp}*\n` +
+                    `_(Share this code with the technician upon arrival to verify the visit)_`;
 
-` +
-                    `*Thank you for contacting NO.1 TV REPAIR IN NOIDA!*
-` +
-                    `Aapki complaint (*${job.id}*) register ho gayi hai aur hamare technician *${job.techName}* (${job.techPhone}) aapke address par visit karenge.
-
-` +
-                    `*Home Visit Verification OTP:* *${job.visitOtp}*
-` +
-                    `_(Technician ghar aane par ye code maangenge taaki visit verify ho sake)_`;
-
-                // Message 2: Drop OTP
-                const dropOtpMsg = `Namaste *${job.customerName}* ji,
-
-` +
-                    `Aapka *${job.tvBrand}* TV repair/service ke baad drop kiya ja raha hai.
-` +
-                    `*Final Amount:* ₹${job.amount}
-
-` +
-                    `*TV Drop Verification Code:* *${job.dropOtp}*
-` +
-                    `_(TV receive karne aur payment ke waqt technician ko ye code batayein)_`;
+                const dropOtpMsg = `Hello *${job.customerName}*,\n\n` +
+                    `Your *${job.tvBrand}* TV is ready for delivery.\n` +
+                    `*Final Amount:* ₹${job.amount}\n\n` +
+                    `*TV Drop Verification Code:* *${job.dropOtp}*\n` +
+                    `_(Provide this code upon delivery and payment confirmation)_`;
 
                 let statusBadge = '';
                 if (job.status === 'ASSIGNED') {
@@ -565,10 +537,12 @@
                                     <div class="text-xs">
                                         <p class="font-bold text-emerald-700">TV Photo Verified</p>
                                         <p class="text-theme-800 mt-0.5">Payment: <strong>${job.paymentMethod || 'Pending Drop'}</strong></p>
-                                        <p class="text-theme-800">Amount: <strong>₹${job.amount}</strong></p>
+                                        ${job.status === 'COMPLETED'
+                                            ? `<p class="text-emerald-700 font-semibold">Amount Received: ₹${job.amount}</p>`
+                                            : `<p class="text-theme-800">Estimated Amount: <strong>₹${job.amount}</strong></p>`}
                                     </div>
                                    </div>`
-                                : `<p class="text-xs text-theme-800 italic">Technician ne abhi TV ki photo upload nahi ki hai.</p>`
+                                : `<p class="text-xs text-theme-800 italic">No TV photo uploaded yet.</p>`
                             }
                         </div>
                     </div>
@@ -587,7 +561,7 @@
         }
 
         function deleteJob(jobId) {
-            if (!confirm('Kya aap is complaint record ko delete karna chahte hain?')) return;
+            if (!confirm('Delete this complaint record?')) return;
             const jobs = getJobs().filter(j => j.id !== jobId);
             saveJobs(jobs);
             refreshAll();
@@ -606,7 +580,7 @@
             let techs = getTechnicians();
             const duplicate = techs.find(t => t.username.toLowerCase() === username.toLowerCase() && t.id !== editId);
             if (duplicate) {
-                alert('Ye username pehle se kisi technician ko diya gaya hai. Dusra username rakhein.');
+                alert('That username is already in use. Choose another username.');
                 return;
             }
 
@@ -667,7 +641,7 @@
         }
 
         function deleteTechnician(id) {
-            if (!confirm('Kya aap is technician ko hatana chahte hain?')) return;
+            if (!confirm('Remove this technician?')) return;
             const techs = getTechnicians().filter(t => t.id !== id);
             saveTechnicians(techs);
             refreshAll();
@@ -677,18 +651,13 @@
             const container = document.getElementById('techListContainer');
             const techs = getTechnicians();
             if (!techs.length) {
-                container.innerHTML = `<div class="text-center py-10 bg-theme-50 rounded-2xl border border-theme-300/50 text-sm text-theme-800">Abhi koi technician hire nahi kiya gaya hai. Left form se pehla technician add karein.</div>`;
+                container.innerHTML = `<div class="text-center py-10 bg-theme-50 rounded-2xl border border-theme-300/50 text-sm text-theme-800">No technicians hired yet. Add your first technician using the form.</div>`;
                 return;
             }
 
             container.innerHTML = techs.map(t => {
                 const isActive = t.active !== false;
-                const shareCreds = `Namaste *${t.name}*,
-
-Aapka *NO.1 TV REPAIR IN NOIDA* Technician Login ban gaya hai:
-*Portal Link:* ${window.location.origin}/staff-login.html
-*Username:* ${t.username}
-*Password:* ${t.password}`;
+                const shareCreds = `Hello *${t.name}*,\n\nYour *NO.1 TV REPAIR IN NOIDA* Technician Login is ready:\n*Portal Link:* ${window.location.origin}/staff-login.html\n*Username:* ${t.username}\n*Password:* ${t.password}`;
                 return `
                 <div class="p-4 sm:p-5 rounded-2xl border ${isActive ? 'bg-theme-50 border-theme-300/70' : 'bg-red-50/60 border-red-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -751,13 +720,13 @@ Aapka *NO.1 TV REPAIR IN NOIDA* Technician Login ban gaya hai:
                 reader.onload = function (ev) {
                     saveSettings({ merchantName, upiId, qrImageData: ev.target.result });
                     loadSettingsUI();
-                    alert('Razorpay QR & Payment settings save ho gayi hain!');
+                    alert('Razorpay QR and payment settings saved.');
                 };
                 reader.readAsDataURL(fileInput.files[0]);
             } else {
                 saveSettings({ merchantName, upiId, qrImageData: current.qrImageData || '' });
                 loadSettingsUI();
-                alert('Payment settings save ho gayi hain!');
+                alert('Payment settings saved.');
             }
         });
 
