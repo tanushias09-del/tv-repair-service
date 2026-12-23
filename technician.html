@@ -54,7 +54,7 @@
         <div class="bg-white p-5 rounded-2xl border border-theme-300/60 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-lg sm:text-xl font-extrabold text-theme-900">Assigned TV Repair Jobs</h1>
-                <p class="text-xs text-theme-800">1. Ghar pahunch kar Visit OTP dalein aur TV ki photo upload karein. 2. TV drop karte waqt Drop OTP dalkar payment complete karein.</p>
+                <p class="text-xs text-theme-800">1. Verify Visit OTP and upload a TV photo on arrival. 2. Verify Drop OTP on delivery to complete payment.</p>
             </div>
             <button onclick="renderTechJobs()" class="bg-theme-100 hover:bg-theme-300/50 text-theme-900 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
                 <i class="ph-bold ph-arrows-clockwise"></i> Refresh
@@ -78,11 +78,12 @@
             </div>
 
             <div class="p-6 space-y-5">
-                <div class="bg-theme-100 p-4 rounded-2xl flex items-center justify-between">
+                <div class="bg-theme-100 p-4 rounded-2xl flex items-center justify-between gap-3">
                     <span class="text-sm font-bold text-theme-800">Final Payable Amount:</span>
                     <div class="flex items-center gap-1">
                         <span class="text-lg font-extrabold text-theme-900">₹</span>
-                        <input type="number" id="modalFinalAmount" class="w-28 bg-white border border-theme-300 rounded-xl px-3 py-1.5 text-lg font-extrabold text-theme-900 text-right">
+                        <input type="number" id="modalFinalAmount" min="0" step="1"
+                            class="w-28 bg-white border border-theme-300 rounded-xl px-3 py-1.5 text-lg font-extrabold text-theme-900 text-right">
                     </div>
                 </div>
 
@@ -103,14 +104,14 @@
                     <p class="text-xs font-extrabold text-theme-900 uppercase tracking-wider">Scan & Pay via Razorpay / UPI</p>
                     <img id="modalQrImage" src="" alt="Razorpay QR Code" class="w-52 h-52 mx-auto object-contain bg-white p-2.5 rounded-2xl border border-theme-300 shadow-sm">
                     <p id="modalMerchantLabel" class="text-xs font-bold text-theme-700"></p>
-                    <p class="text-[11px] text-theme-800">Customer se scan karwane ke baad niche "Confirm Payment & Close Job" par click karein.</p>
+                    <p class="text-[11px] text-theme-800">Have the customer scan the QR code, then click Confirm Payment & Done.</p>
                 </div>
 
                 <!-- Cash Section -->
                 <div id="cashConfirmBox" class="hidden bg-emerald-50 p-5 rounded-2xl border border-emerald-200 text-center space-y-1">
                     <i class="ph-fill ph-hand-coins text-3xl text-emerald-600"></i>
                     <p class="text-sm font-extrabold text-emerald-900">Cash Collection Selected</p>
-                    <p class="text-xs text-emerald-800">Customer se poora cash amount lene ke baad hi job Done mark karein.</p>
+                    <p class="text-xs text-emerald-800">Confirm only after collecting the full cash amount from the customer.</p>
                 </div>
 
                 <button type="button" onclick="finalizeJobPayment()"
@@ -137,7 +138,7 @@
             const myJobs = allJobs.filter(j => j.techId === techSession.techId);
 
             if (!myJobs.length) {
-                container.innerHTML = `<div class="bg-white p-10 rounded-3xl border border-theme-300/60 text-center text-sm text-theme-800">Abhi aapko koi complaint assign nahi hui hai. Admin dwara assign hote hi yahan dikhegi.</div>`;
+                container.innerHTML = `<div class="bg-white p-10 rounded-3xl border border-theme-300/60 text-center text-sm text-theme-800">No jobs assigned yet. Assigned tickets will appear here.</div>`;
                 return;
             }
 
@@ -165,13 +166,13 @@
 
                         <div class="space-y-4">
                             <div>
-                                <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">1. Customer se 4-Digit Visit OTP pooch kar dalein *</label>
+                                <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">1. Enter 4-Digit Visit OTP from Customer *</label>
                                 <input type="text" id="visitOtpInput_${job.id}" maxlength="4" placeholder="Enter 4-digit OTP"
                                     class="w-full bg-theme-50 px-4 py-3.5 rounded-xl border border-theme-300 text-base font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-theme-700">
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">2. TV ki Live Photo Click / Upload Karein *</label>
+                                <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">2. Capture or Upload Live TV Photo *</label>
                                 <input type="file" id="tvPhotoInput_${job.id}" accept="image/*" capture="environment"
                                     class="w-full bg-theme-50 px-4 py-3 rounded-xl border border-theme-300 text-xs">
                             </div>
@@ -202,12 +203,12 @@
                             <img src="${job.tvPhotoData}" alt="Uploaded TV" class="w-16 h-16 rounded-xl object-cover border border-theme-300">
                             <div class="text-xs">
                                 <p class="font-bold text-theme-900">TV Photo Uploaded Successfully</p>
-                                <p class="text-theme-800 mt-0.5">Repair complete hone par jab aap TV drop karein, toh customer se <strong>Drop Code</strong> lekar niche enter karein.</p>
+                                <p class="text-theme-800 mt-0.5">Enter the customer's <strong>Drop OTP</strong> upon delivery to unlock payment.</p>
                             </div>
                         </div>
 
                         <div class="space-y-3">
-                            <label class="block text-xs font-bold uppercase text-theme-900">Customer ka 4-Digit TV Drop Code Dalein *</label>
+                            <label class="block text-xs font-bold uppercase text-theme-900">Customer 4-Digit Drop OTP *</label>
                             <div class="flex flex-col sm:flex-row gap-3">
                                 <input type="text" id="dropOtpInput_${job.id}" maxlength="4" placeholder="Enter Drop OTP"
                                     class="flex-1 bg-theme-50 px-4 py-3.5 rounded-xl border border-theme-300 text-base font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-theme-700">
@@ -220,13 +221,12 @@
                     </div>`;
                 }
 
-                // COMPLETED
                 return `
                 <div class="bg-white rounded-3xl p-5 sm:p-6 border border-emerald-300 shadow-sm flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">COMPLETED & PAID (${job.paymentMethod})</span>
                         <h3 class="text-lg font-extrabold text-theme-900 mt-2">${job.customerName} (${job.id})</h3>
-                        <p class="text-xs text-theme-800">${job.tvBrand} • Amount: <strong>₹${job.amount}</strong></p>
+                        <p class="text-xs text-theme-800">${job.tvBrand} • <span class="text-emerald-700 font-bold">Amount Received: ₹${job.amount}</span></p>
                     </div>
                     <img src="${job.tvPhotoData}" alt="TV" class="w-14 h-14 rounded-xl object-cover border border-theme-300">
                 </div>`;
@@ -242,15 +242,14 @@
             if (idx === -1) return;
 
             if (otpVal !== jobs[idx].visitOtp) {
-                alert('Galat Visit OTP! Customer ke WhatsApp par aaya hua sahi 4-digit code dalein.');
+                alert('Invalid Visit OTP. Enter the 4-digit code sent to the customer.');
                 return;
             }
             if (!fileInput.files || !fileInput.files[0]) {
-                alert('Kripya TV ki photo click ya upload karein.');
+                alert('Please capture or upload a TV photo.');
                 return;
             }
 
-            // Compress image slightly using canvas so localStorage stays fast and clean
             const reader = new FileReader();
             reader.onload = function (e) {
                 const img = new Image();
@@ -282,7 +281,7 @@
             if (!job) return;
 
             if (dropVal !== job.dropOtp) {
-                alert('Galat TV Drop Code! Admin ne customer ko jo Drop Code bheja hai wahi enter karein.');
+                alert('Invalid Drop OTP. Enter the code issued by the administrator.');
                 return;
             }
 
