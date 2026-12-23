@@ -339,13 +339,27 @@
                     <form id="adminPassChangeForm" class="space-y-4">
                         <div>
                             <label class="block text-xs font-bold uppercase text-theme-800 mb-1">Current Password</label>
-                            <input type="password" id="oldAdminPass" required
-                                class="w-full bg-theme-50 px-4 py-3 rounded-xl border border-theme-300 text-sm">
+                            <div class="relative">
+                                <input type="password" id="oldAdminPass" required
+                                    class="w-full bg-theme-50 pl-4 pr-11 py-3 rounded-xl border border-theme-300 text-sm outline-none focus:ring-2 focus:ring-theme-700">
+                                <button type="button" onclick="togglePassVisibility('oldAdminPass', 'eyeOldPass')"
+                                    aria-label="Show or hide current password"
+                                    class="absolute inset-y-0 right-0 px-3 flex items-center text-theme-700 hover:text-theme-900">
+                                    <i id="eyeOldPass" class="ph-bold ph-eye text-lg"></i>
+                                </button>
+                            </div>
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-theme-800 mb-1">New Password (Min 6 chars)</label>
-                            <input type="password" id="newAdminPass" required minlength="6"
-                                class="w-full bg-theme-50 px-4 py-3 rounded-xl border border-theme-300 text-sm">
+                            <div class="relative">
+                                <input type="password" id="newAdminPass" required minlength="6"
+                                    class="w-full bg-theme-50 pl-4 pr-11 py-3 rounded-xl border border-theme-300 text-sm outline-none focus:ring-2 focus:ring-theme-700">
+                                <button type="button" onclick="togglePassVisibility('newAdminPass', 'eyeNewPass')"
+                                    aria-label="Show or hide new password"
+                                    class="absolute inset-y-0 right-0 px-3 flex items-center text-theme-700 hover:text-theme-900">
+                                    <i id="eyeNewPass" class="ph-bold ph-eye text-lg"></i>
+                                </button>
+                            </div>
                         </div>
                         <button type="submit" class="w-full bg-theme-900 hover:bg-theme-700 text-white font-bold py-3.5 rounded-xl shadow-md text-sm">
                             Update Admin Password
@@ -360,6 +374,19 @@
     <script src="portal-store.js"></script>
     <script>
         const adminSession = requireRole('admin');
+
+        function togglePassVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!input) return;
+
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+
+            if (icon) {
+                icon.className = isHidden ? 'ph-bold ph-eye-slash text-lg' : 'ph-bold ph-eye text-lg';
+            }
+        }
 
         function showSection(name) {
             document.querySelectorAll('.admin-section').forEach(el => el.classList.add('hidden'));
@@ -765,7 +792,13 @@
             const newP = document.getElementById('newAdminPass').value;
             const res = await changeAdminPassword(oldP, newP);
             alert(res.message);
-            if (res.success) this.reset();
+            if (res.success) {
+                this.reset();
+                document.getElementById('oldAdminPass').type = 'password';
+                document.getElementById('newAdminPass').type = 'password';
+                document.getElementById('eyeOldPass').className = 'ph-bold ph-eye text-lg';
+                document.getElementById('eyeNewPass').className = 'ph-bold ph-eye text-lg';
+            }
         });
 
         refreshAll();
