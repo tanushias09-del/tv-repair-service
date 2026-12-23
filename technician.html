@@ -132,10 +132,18 @@
         let activePaymentJobId = null;
         let selectedPaymentMode = 'ONLINE';
 
+        window.addEventListener('focus', () => {
+            if (!requireRole('technician')) return;
+            renderTechJobs();
+        });
+
         function renderTechJobs() {
+            const activeSession = requireRole('technician');
+            if (!activeSession) return;
+
             const container = document.getElementById('techJobsContainer');
             const allJobs = getJobs();
-            const myJobs = allJobs.filter(j => j.techId === techSession.techId);
+            const myJobs = allJobs.filter(j => j.techId === activeSession.techId);
 
             if (!myJobs.length) {
                 container.innerHTML = `<div class="bg-white p-10 rounded-3xl border border-theme-300/60 text-center text-sm text-theme-800">No jobs assigned yet. Assigned tickets will appear here.</div>`;
@@ -234,6 +242,8 @@
         }
 
         function verifyHomeVisit(jobId) {
+            if (!requireRole('technician')) return;
+
             const otpVal = (document.getElementById('visitOtpInput_' + jobId).value || '').trim();
             const fileInput = document.getElementById('tvPhotoInput_' + jobId);
 
@@ -275,6 +285,8 @@
         }
 
         function verifyDropAndOpenPayment(jobId) {
+            if (!requireRole('technician')) return;
+
             const dropVal = (document.getElementById('dropOtpInput_' + jobId).value || '').trim();
             const jobs = getJobs();
             const job = jobs.find(j => j.id === jobId);
@@ -336,7 +348,9 @@
         }
 
         function finalizeJobPayment() {
+            if (!requireRole('technician')) return;
             if (!activePaymentJobId) return;
+
             const finalAmt = Number(document.getElementById('modalFinalAmount').value) || 0;
             const jobs = getJobs();
             const idx = jobs.findIndex(j => j.id === activePaymentJobId);
@@ -350,12 +364,6 @@
             closePaymentModal();
             renderTechJobs();
         }
-if (!requireRole('technician')) return;
-
-window.addEventListener('focus', () => {
-    if (!requireRole('technician')) return;
-    renderTechJobs();
-});
 
         renderTechJobs();
     </script>
