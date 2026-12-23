@@ -1,3 +1,14 @@
+
+
+
+
+Tanush
+
+
+index
+
+Export
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -348,7 +359,7 @@
                     </div>
                 </a>
 
-                <nav class="hidden md:flex space-x-8 items-center shrink-0">
+                <nav class="hidden md:flex space-x-6 lg:space-x-8 items-center shrink-0">
                     <a href="#" class="text-theme-800 hover:text-theme-700 font-medium transition-colors">Home</a>
                     <a href="#services"
                         class="text-theme-800 hover:text-theme-700 font-medium transition-colors">Services</a>
@@ -358,6 +369,12 @@
                         class="text-theme-800 hover:text-theme-700 font-medium transition-colors">Brands</a>
                     <a href="#contact"
                         class="text-theme-800 hover:text-theme-700 font-medium transition-colors">Contact</a>
+
+                    <a href="staff-login.html"
+                        class="border border-theme-700 text-theme-700 hover:bg-theme-700 hover:text-white px-4 py-2 rounded-full font-semibold text-sm transition-all flex items-center gap-1.5"
+                        title="Authorized Admin & Technician Portal Only">
+                        <i class="ph-fill ph-shield-check"></i> Staff Login
+                    </a>
 
                     <a href="tel:+918700239344"
                         class="bg-theme-accent hover:bg-[#d18219] text-theme-900 px-6 py-2.5 rounded-full font-bold transition-all shadow-md flex items-center gap-2 transform hover:scale-105">
@@ -386,6 +403,10 @@
                     class="block w-full text-left px-4 py-3 text-base font-medium text-theme-900 hover:bg-theme-100 rounded-xl">Gallery</a>
                 <a href="#contact" onclick="toggleMenu()"
                     class="block w-full text-left px-4 py-3 text-base font-medium text-theme-900 hover:bg-theme-100 rounded-xl">Contact</a>
+                <a href="staff-login.html" onclick="toggleMenu()"
+                    class="block w-full text-left px-4 py-3 text-base font-bold text-theme-700 bg-theme-100/70 hover:bg-theme-100 rounded-xl flex items-center gap-2">
+                    <i class="ph-fill ph-shield-check"></i> Staff / Admin Login
+                </a>
                 <a href="tel:+918700239344"
                     class="mt-4 w-full text-center bg-theme-accent text-theme-900 px-4 py-3 rounded-xl font-bold flex justify-center items-center gap-2">
                     <i class="ph-fill ph-phone"></i> Call +91 8700239344
@@ -925,7 +946,13 @@
             const problem = document.getElementById('wa_problem').value.trim();
 
             const whatsappNumber = "918700239344";
-            const message = `*New TV Repair Enquiry*\n\n*Name:* ${name}\n*Phone:* ${phone}\n*TV Brand:* ${brand}\n*TV Type:* ${type}\n*Problem:* ${problem}`;
+            const message = `*New TV Repair Enquiry*
+
+*Name:* ${name}
+*Phone:* ${phone}
+*TV Brand:* ${brand}
+*TV Type:* ${type}
+*Problem:* ${problem}`;
             const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 
             window.open(whatsappUrl, '_blank');
@@ -1023,4 +1050,3 @@
 </body>
 
 </html>
-```[cite: 5]
