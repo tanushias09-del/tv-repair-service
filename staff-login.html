@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff & Admin Login | NO.1 TV REPAIR IN NOIDA</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        theme: {
+                            900: '#0A1A1A',
+                            800: '#25383A',
+                            700: '#174D4D',
+                            600: '#1F6363',
+                            300: '#C9C0B3',
+                            100: '#EFECE6',
+                            50: '#F8F7F4',
+                            accent: '#E79527',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="font-sans bg-[#F8F7F4] text-theme-900 min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navbar -->
+    <header class="bg-white border-b border-theme-300/40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3">
+                <img src="logo.png" alt="Logo" class="h-10 w-auto object-contain">
+                <div>
+                    <span class="font-extrabold text-lg sm:text-xl text-theme-900 block leading-tight">NO.1 TV REPAIR SERVICE</span>
+                    <span class="text-[11px] font-semibold text-theme-700 uppercase tracking-wider">Authorized Staff Portal</span>
+                </div>
+            </a>
+            <a href="index.html" class="text-sm font-semibold text-theme-700 hover:text-theme-900 flex items-center gap-1.5 bg-theme-100 px-4 py-2 rounded-full">
+                <i class="ph-bold ph-arrow-left"></i> Back to Website
+            </a>
+        </div>
+    </header>
+
+    <!-- Login Card -->
+    <main class="flex-grow flex items-center justify-center px-4 py-12">
+        <div class="w-full max-w-md bg-white rounded-[2rem] shadow-xl border border-theme-300/60 overflow-hidden">
+            <div class="bg-theme-900 text-white p-6 sm:p-8 text-center">
+                <div class="w-14 h-14 bg-theme-800 border border-theme-700 rounded-2xl flex items-center justify-center mx-auto mb-4 text-theme-accent">
+                    <i class="ph-fill ph-lock-key text-3xl"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold">Restricted Staff Access</h1>
+                <p class="text-xs text-theme-300 mt-1.5">Customers ke liye login nahi hai. Sirf Admin aur Registered Technicians hi login kar sakte hain.</p>
+            </div>
+
+            <!-- Role Switcher Tabs -->
+            <div class="grid grid-cols-2 bg-theme-100 p-1.5 m-6 mb-0 rounded-xl border border-theme-300/50">
+                <button type="button" id="tabTech" onclick="switchRole('tech')"
+                    class="py-2.5 text-sm font-bold rounded-lg bg-white text-theme-900 shadow-sm transition-all flex items-center justify-center gap-1.5">
+                    <i class="ph-fill ph-wrench text-theme-700"></i> Technician
+                </button>
+                <button type="button" id="tabAdmin" onclick="switchRole('admin')"
+                    class="py-2.5 text-sm font-bold rounded-lg text-theme-800 hover:text-theme-900 transition-all flex items-center justify-center gap-1.5">
+                    <i class="ph-fill ph-shield-check text-theme-accent"></i> Admin (Owner)
+                </button>
+            </div>
+
+            <div class="p-6 sm:p-8">
+                <div id="errorBox" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-start gap-2">
+                    <i class="ph-fill ph-warning-circle text-base shrink-0 mt-0.5"></i>
+                    <span id="errorText"></span>
+                </div>
+
+                <!-- Technician Login Form -->
+                <form id="techLoginForm" class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-theme-800 mb-2">Technician Username</label>
+                        <div class="relative">
+                            <i class="ph ph-user absolute left-4 top-1/2 -translate-y-1/2 text-theme-700 text-lg"></i>
+                            <input type="text" id="techUsername" required autocomplete="off"
+                                class="w-full bg-theme-50 pl-11 pr-4 py-3.5 rounded-xl border border-theme-300 focus:ring-2 focus:ring-theme-700 outline-none text-sm font-medium"
+                                placeholder="Admin dwara diya gaya username">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-theme-800 mb-2">Password</label>
+                        <div class="relative">
+                            <i class="ph ph-key absolute left-4 top-1/2 -translate-y-1/2 text-theme-700 text-lg"></i>
+                            <input type="password" id="techPassword" required
+                                class="w-full bg-theme-50 pl-11 pr-11 py-3.5 rounded-xl border border-theme-300 focus:ring-2 focus:ring-theme-700 outline-none text-sm font-medium"
+                                placeholder="••••••••">
+                            <button type="button" onclick="togglePass('techPassword')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-theme-700">
+                                <i class="ph ph-eye text-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-theme-700 hover:bg-theme-900 text-white font-bold py-3.5 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
+                        Login to Technician Panel <i class="ph-bold ph-arrow-right text-theme-accent"></i>
+                    </button>
+
+                    <p class="text-[11px] text-center text-theme-800 bg-theme-50 p-3 rounded-xl border border-theme-300/40">
+                        Naya account banane ka option public nahi hai. Apna ID & Password lene ke liye Admin se sampark karein.
+                    </p>
+                </form>
+
+                <!-- Admin Login Form (Password Only) -->
+                <form id="adminLoginForm" class="space-y-5 hidden">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-theme-800 mb-2">Admin Master Password</label>
+                        <div class="relative">
+                            <i class="ph-fill ph-shield-star absolute left-4 top-1/2 -translate-y-1/2 text-theme-accent text-lg"></i>
+                            <input type="password" id="adminPassword" required
+                                class="w-full bg-theme-50 pl-11 pr-11 py-3.5 rounded-xl border border-theme-300 focus:ring-2 focus:ring-theme-700 outline-none text-sm font-medium"
+                                placeholder="Enter Admin Password">
+                            <button type="button" onclick="togglePass('adminPassword')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-theme-700">
+                                <i class="ph ph-eye text-lg"></i>
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-theme-700 mt-2">Default first-time password: <code class="bg-theme-100 px-1.5 py-0.5 rounded font-bold">admin123</code> (Login ke baad Settings se change kar lein)</p>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-theme-900 hover:bg-theme-700 text-white font-bold py-3.5 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
+                        Unlock Admin Control Room <i class="ph-bold ph-lock-open text-theme-accent"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-6 text-xs text-theme-800">
+        &copy; 2026 NO.1 TV REPAIR IN NOIDA • Internal Operations Security
+    </footer>
+
+    <script src="portal-store.js"></script>
+    <script>
+        // Redirect if already logged in
+        const existingSession = getSession();
+        if (existingSession) {
+            if (existingSession.role === 'admin') window.location.replace('admin.html');
+            if (existingSession.role === 'technician') window.location.replace('technician.html');
+        }
+
+        function switchRole(role) {
+            const tabTech = document.getElementById('tabTech');
+            const tabAdmin = document.getElementById('tabAdmin');
+            const techForm = document.getElementById('techLoginForm');
+            const adminForm = document.getElementById('adminLoginForm');
+            document.getElementById('errorBox').classList.add('hidden');
+
+            if (role === 'tech') {
+                tabTech.className = 'py-2.5 text-sm font-bold rounded-lg bg-white text-theme-900 shadow-sm transition-all flex items-center justify-center gap-1.5';
+                tabAdmin.className = 'py-2.5 text-sm font-bold rounded-lg text-theme-800 hover:text-theme-900 transition-all flex items-center justify-center gap-1.5';
+                techForm.classList.remove('hidden');
+                adminForm.classList.add('hidden');
+            } else {
+                tabAdmin.className = 'py-2.5 text-sm font-bold rounded-lg bg-theme-900 text-white shadow-sm transition-all flex items-center justify-center gap-1.5';
+                tabTech.className = 'py-2.5 text-sm font-bold rounded-lg text-theme-800 hover:text-theme-900 transition-all flex items-center justify-center gap-1.5';
+                adminForm.classList.remove('hidden');
+                techForm.classList.add('hidden');
+            }
+        }
+
+        function togglePass(inputId) {
+            const inp = document.getElementById(inputId);
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        function showError(msg) {
+            const box = document.getElementById('errorBox');
+            document.getElementById('errorText').textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        document.getElementById('techLoginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const u = document.getElementById('techUsername').value;
+            const p = document.getElementById('techPassword').value;
+            const res = loginTechnician(u, p);
+            if (res.success) {
+                window.location.replace('technician.html');
+            } else {
+                showError(res.message);
+            }
+        });
+
+        document.getElementById('adminLoginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const p = document.getElementById('adminPassword').value;
+            const ok = await loginAdmin(p);
+            if (ok) {
+                window.location.replace('admin.html');
+            } else {
+                showError('Galat Admin Password. Kripya sahi password dalein.');
+            }
+        });
+    </script>
+</body>
+</html>
