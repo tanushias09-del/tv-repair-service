@@ -132,11 +132,6 @@
         let activePaymentJobId = null;
         let selectedPaymentMode = 'ONLINE';
 
-        window.addEventListener('focus', () => {
-            if (!requireRole('technician')) return;
-            renderTechJobs();
-        });
-
         function renderTechJobs() {
             const activeSession = requireRole('technician');
             if (!activeSession) return;
@@ -175,17 +170,22 @@
                         <div class="space-y-4">
                             <div>
                                 <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">1. Enter 4-Digit Visit OTP from Customer *</label>
-                                <input type="text" id="visitOtpInput_${job.id}" maxlength="4" placeholder="Enter 4-digit OTP"
+                                <input type="text" id="visitOtpInput_${job.id}" maxlength="4" inputmode="numeric" placeholder="Enter 4-digit OTP"
                                     class="w-full bg-theme-50 px-4 py-3.5 rounded-xl border border-theme-300 text-base font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-theme-700">
                             </div>
 
                             <div>
                                 <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">2. Capture or Upload Live TV Photo *</label>
                                 <input type="file" id="tvPhotoInput_${job.id}" accept="image/*" capture="environment"
+                                    onchange="previewSelectedPhoto('${job.id}', this)"
                                     class="w-full bg-theme-50 px-4 py-3 rounded-xl border border-theme-300 text-xs">
+                                <div id="photoPreviewWrap_${job.id}" class="hidden mt-2 flex items-center gap-3 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+                                    <img id="photoPreviewImg_${job.id}" src="" alt="Preview" class="w-14 h-14 rounded-lg object-cover border border-emerald-300">
+                                    <span class="text-xs font-bold text-emerald-800">Photo attached & ready</span>
+                                </div>
                             </div>
 
-                            <button type="button" onclick="verifyHomeVisit('${job.id}')"
+                            <button type="button" id="verifyVisitBtn_${job.id}" onclick="verifyHomeVisit('${job.id}')"
                                 class="w-full bg-theme-700 hover:bg-theme-900 text-white font-extrabold py-4 rounded-2xl shadow-md text-sm flex items-center justify-center gap-2">
                                 <i class="ph-bold ph-check-square-offset text-lg text-theme-accent"></i> Verify Visit & Upload TV Photo
                             </button>
@@ -218,7 +218,7 @@
                         <div class="space-y-3">
                             <label class="block text-xs font-bold uppercase text-theme-900">Customer 4-Digit Drop OTP *</label>
                             <div class="flex flex-col sm:flex-row gap-3">
-                                <input type="text" id="dropOtpInput_${job.id}" maxlength="4" placeholder="Enter Drop OTP"
+                                <input type="text" id="dropOtpInput_${job.id}" maxlength="4" inputmode="numeric" placeholder="Enter Drop OTP"
                                     class="flex-1 bg-theme-50 px-4 py-3.5 rounded-xl border border-theme-300 text-base font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-theme-700">
                                 <button type="button" onclick="verifyDropAndOpenPayment('${job.id}')"
                                     class="bg-theme-accent hover:bg-[#d18219] text-theme-900 font-extrabold px-6 py-3.5 rounded-xl shadow-md text-sm flex items-center justify-center gap-2">
@@ -241,45 +241,97 @@
             }).join('');
         }
 
+        function previewSelectedPhoto(jobId, input) {
+            const wrap = document.getElementById('photoPreviewWrap_' + jobId);
+            const img = document.getElementById('photoPreviewImg_' + jobId);
+            if (!wrap || !img) return;
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    img.src = e.target.result;
+                    wrap.classList.remove('hidden');
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+
         function verifyHomeVisit(jobId) {
             if (!requireRole('technician')) return;
 
-            const otpVal = (document.getElementById('visitOtpInput_' + jobId).value || '').trim();
+            const otpInput = document.getElementById('visitOtpInput_' + jobId);
             const fileInput = document.getElementById('tvPhotoInput_' + jobId);
+            const btn = document.getElementById('verifyVisitBtn_' + jobId);
+            const otpVal = (otpInput ? otpInput.value : '').trim();
 
             const jobs = getJobs();
             const idx = jobs.findIndex(j => j.id === jobId);
             if (idx === -1) return;
 
-            if (otpVal !== jobs[idx].visitOtp) {
+            if (otpVal !== String(jobs[idx].visitOtp).trim()) {
                 alert('Invalid Visit OTP. Enter the 4-digit code sent to the customer.');
                 return;
             }
-            if (!fileInput.files || !fileInput.files[0]) {
+            if (!fileInput || !fileInput.files || !fileInput.files[0]) {
                 alert('Please capture or upload a TV photo.');
                 return;
             }
 
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const img = new Image();
-                img.onload = function () {
-                    const canvas = document.createElement('canvas');
-                    const maxW = 700;
-                    const scale = Math.min(1, maxW / img.width);
-                    canvas.width = img.width * scale;
-                    canvas.height = img.height * scale;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Uploading & Verifying...';
+            }
 
-                    jobs[idx].status = 'VISITED_VERIFIED';
-                    jobs[idx].visitVerifiedAt = new Date().toLocaleString('en-IN');
-                    jobs[idx].tvPhotoData = compressedDataUrl;
-                    saveJobs(jobs);
+            const commitVisit = (photoDataUrl) => {
+                try {
+                    const freshJobs = getJobs();
+                    const freshIdx = freshJobs.findIndex(j => j.id === jobId);
+                    if (freshIdx === -1) return;
+                    freshJobs[freshIdx].status = 'VISITED_VERIFIED';
+                    freshJobs[freshIdx].visitVerifiedAt = new Date().toLocaleString('en-IN');
+                    freshJobs[freshIdx].tvPhotoData = photoDataUrl;
+                    saveJobs(freshJobs);
                     renderTechJobs();
+                } catch (err) {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = 'Verify Visit & Upload TV Photo';
+                    }
+                    alert('Could not save photo (storage full or unsupported image). Try a smaller photo or delete old completed jobs in Admin.');
+                }
+            };
+
+            const reader = new FileReader();
+            reader.onerror = function () {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'Verify Visit & Upload TV Photo';
+                }
+                alert('Unable to read the selected photo. Please choose another image.');
+            };
+            reader.onload = function (e) {
+                const rawDataUrl = e.target.result;
+                const img = new Image();
+                img.onerror = function () {
+                    commitVisit(rawDataUrl);
                 };
-                img.src = e.target.result;
+                img.onload = function () {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        const maxW = 600;
+                        const scale = Math.min(1, maxW / img.width);
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+                        commitVisit(compressedDataUrl);
+                    } catch (err) {
+                        commitVisit(rawDataUrl);
+                    }
+                };
+                img.src = rawDataUrl;
             };
             reader.readAsDataURL(fileInput.files[0]);
         }
@@ -292,7 +344,7 @@
             const job = jobs.find(j => j.id === jobId);
             if (!job) return;
 
-            if (dropVal !== job.dropOtp) {
+            if (dropVal !== String(job.dropOtp).trim()) {
                 alert('Invalid Drop OTP. Enter the code issued by the administrator.');
                 return;
             }
