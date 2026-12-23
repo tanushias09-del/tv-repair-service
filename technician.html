@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technician Field Panel | NO.1 TV REPAIR IN NOIDA</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        theme: {
+                            900: '#0A1A1A',
+                            800: '#25383A',
+                            700: '#174D4D',
+                            600: '#1F6363',
+                            300: '#C9C0B3',
+                            100: '#EFECE6',
+                            50: '#F8F7F4',
+                            accent: '#E79527',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="font-sans bg-[#F8F7F4] text-theme-900 min-h-screen flex flex-col">
+
+    <!-- Technician Header -->
+    <header class="sticky top-0 z-40 bg-theme-900 text-white border-b border-theme-800 shadow-md">
+        <div class="max-w-4xl mx-auto px-4 h-16 sm:h-20 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="logo.png" alt="Logo" class="h-9 w-auto object-contain bg-white rounded-lg p-1 shrink-0">
+                <div class="min-w-0">
+                    <span class="font-extrabold text-sm sm:text-base block truncate">TECHNICIAN FIELD PANEL</span>
+                    <span id="techWelcomeName" class="text-xs text-theme-accent font-semibold block truncate">Welcome</span>
+                </div>
+            </div>
+            <button onclick="logoutStaff()" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5 shrink-0">
+                <i class="ph-bold ph-sign-out"></i> Logout
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-theme-300/60 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-theme-900">Assigned TV Repair Jobs</h1>
+                <p class="text-xs text-theme-800">1. Ghar pahunch kar Visit OTP dalein aur TV ki photo upload karein. 2. TV drop karte waqt Drop OTP dalkar payment complete karein.</p>
+            </div>
+            <button onclick="renderTechJobs()" class="bg-theme-100 hover:bg-theme-300/50 text-theme-900 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                <i class="ph-bold ph-arrows-clockwise"></i> Refresh
+            </button>
+        </div>
+
+        <div id="techJobsContainer" class="space-y-6"></div>
+    </main>
+
+    <!-- RAZORPAY QR & PAYMENT MODAL (Opens after Drop OTP is verified) -->
+    <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-theme-300">
+            <div class="bg-theme-900 text-white p-5 flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] text-theme-accent font-bold uppercase">Drop OTP Verified</span>
+                    <h3 class="text-lg font-extrabold">Collect Customer Payment</h3>
+                </div>
+                <button onclick="closePaymentModal()" class="text-theme-300 hover:text-white p-1">
+                    <i class="ph-bold ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div class="bg-theme-100 p-4 rounded-2xl flex items-center justify-between">
+                    <span class="text-sm font-bold text-theme-800">Final Payable Amount:</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-lg font-extrabold text-theme-900">₹</span>
+                        <input type="number" id="modalFinalAmount" class="w-28 bg-white border border-theme-300 rounded-xl px-3 py-1.5 text-lg font-extrabold text-theme-900 text-right">
+                    </div>
+                </div>
+
+                <!-- Payment Method Selector -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" id="btnPayOnline" onclick="selectPayMode('ONLINE')"
+                        class="py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-theme-700 bg-theme-700 text-white flex items-center justify-center gap-1.5">
+                        <i class="ph-fill ph-qr-code text-lg"></i> Online (Razorpay QR)
+                    </button>
+                    <button type="button" id="btnPayCash" onclick="selectPayMode('CASH')"
+                        class="py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-theme-300 bg-theme-50 text-theme-900 flex items-center justify-center gap-1.5">
+                        <i class="ph-fill ph-money text-lg text-emerald-600"></i> Cash Received
+                    </button>
+                </div>
+
+                <!-- Razorpay QR Section -->
+                <div id="onlineQrBox" class="bg-theme-50 p-5 rounded-2xl border border-theme-300 text-center space-y-2">
+                    <p class="text-xs font-extrabold text-theme-900 uppercase tracking-wider">Scan & Pay via Razorpay / UPI</p>
+                    <img id="modalQrImage" src="" alt="Razorpay QR Code" class="w-52 h-52 mx-auto object-contain bg-white p-2.5 rounded-2xl border border-theme-300 shadow-sm">
+                    <p id="modalMerchantLabel" class="text-xs font-bold text-theme-700"></p>
+                    <p class="text-[11px] text-theme-800">Customer se scan karwane ke baad niche "Confirm Payment & Close Job" par click karein.</p>
+                </div>
+
+                <!-- Cash Section -->
+                <div id="cashConfirmBox" class="hidden bg-emerald-50 p-5 rounded-2xl border border-emerald-200 text-center space-y-1">
+                    <i class="ph-fill ph-hand-coins text-3xl text-emerald-600"></i>
+                    <p class="text-sm font-extrabold text-emerald-900">Cash Collection Selected</p>
+                    <p class="text-xs text-emerald-800">Customer se poora cash amount lene ke baad hi job Done mark karein.</p>
+                </div>
+
+                <button type="button" onclick="finalizeJobPayment()"
+                    class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-4 rounded-2xl shadow-lg text-sm flex items-center justify-center gap-2">
+                    <i class="ph-bold ph-check-circle text-lg"></i> Confirm Payment & Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="portal-store.js"></script>
+    <script>
+        const techSession = requireRole('technician');
+        if (techSession) {
+            document.getElementById('techWelcomeName').textContent = `${techSession.name} (@${techSession.username})`;
+        }
+
+        let activePaymentJobId = null;
+        let selectedPaymentMode = 'ONLINE';
+
+        function renderTechJobs() {
+            const container = document.getElementById('techJobsContainer');
+            const allJobs = getJobs();
+            const myJobs = allJobs.filter(j => j.techId === techSession.techId);
+
+            if (!myJobs.length) {
+                container.innerHTML = `<div class="bg-white p-10 rounded-3xl border border-theme-300/60 text-center text-sm text-theme-800">Abhi aapko koi complaint assign nahi hui hai. Admin dwara assign hote hi yahan dikhegi.</div>`;
+                return;
+            }
+
+            container.innerHTML = myJobs.map(job => {
+                if (job.status === 'ASSIGNED') {
+                    return `
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-amber-400 shadow-sm space-y-5">
+                        <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-theme-100">
+                            <div>
+                                <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full">STEP 1: HOME VISIT VERIFICATION</span>
+                                <h2 class="text-xl font-extrabold text-theme-900 mt-2">${job.customerName}</h2>
+                                <p class="text-xs text-theme-800 mt-0.5"><i class="ph-fill ph-map-pin text-theme-700"></i> ${job.address}</p>
+                            </div>
+                            <a href="tel:${job.customerPhone}" class="bg-theme-700 text-white text-xs font-bold px-4 py-2.5 rounded-full flex items-center gap-1.5">
+                                <i class="ph-fill ph-phone"></i> Call Customer
+                            </a>
+                        </div>
+
+                        <div class="bg-theme-50 p-4 rounded-2xl text-xs space-y-1 border border-theme-300/50">
+                            <p><strong>Job ID:</strong> ${job.id}</p>
+                            <p><strong>TV Brand & Type:</strong> ${job.tvBrand} (${job.tvType})</p>
+                            <p><strong>Complaint:</strong> ${job.issue}</p>
+                            <p><strong>Est. Amount:</strong> ₹${job.amount}</p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">1. Customer se 4-Digit Visit OTP pooch kar dalein *</label>
+                                <input type="text" id="visitOtpInput_${job.id}" maxlength="4" placeholder="Enter 4-digit OTP"
+                                    class="w-full bg-theme-50 px-4 py-3.5 rounded-xl border border-theme-300 text-base font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-theme-700">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">2. TV ki Live Photo Click / Upload Karein *</label>
+                                <input type="file" id="tvPhotoInput_${job.id}" accept="image/*" capture="environment"
+                                    class="w-full bg-theme-50 px-4 py-3 rounded-xl border border-theme-300 text-xs">
+                            </div>
+
+                            <button type="button" onclick="verifyHomeVisit('${job.id}')"
+                                class="w-full bg-theme-700 hover:bg-theme-900 text-white font-extrabold py-4 rounded-2xl shadow-md text-sm flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-check-square-offset text-lg text-theme-accent"></i> Verify Visit & Upload TV Photo
+                            </button>
+                        </div>
+                    </div>`;
+                }
+
+                if (job.status === 'VISITED_VERIFIED') {
+                    return `
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-blue-500 shadow-sm space-y-5">
+                        <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-theme-100">
+                            <div>
+                                <span class="bg-blue-100 text-blue-900 text-xs font-extrabold px-3 py-1 rounded-full">STEP 2: TV DROP & PAYMENT</span>
+                                <h2 class="text-xl font-extrabold text-theme-900 mt-2">${job.customerName}</h2>
+                                <p class="text-xs text-theme-800 mt-0.5">${job.address} • ${job.tvBrand}</p>
+                            </div>
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+                                <i class="ph-fill ph-check-circle"></i> Home Visit Verified
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-4 bg-theme-50 p-3.5 rounded-2xl border border-theme-300/50">
+                            <img src="${job.tvPhotoData}" alt="Uploaded TV" class="w-16 h-16 rounded-xl object-cover border border-theme-300">
+                            <div class="text-xs">
+                                <p class="font-bold text-theme-900">TV Photo Uploaded Successfully</p>
+                                <p class="text-theme-800 mt-0.5">Repair complete hone par jab aap TV drop karein, toh customer se <strong>Drop Code</strong> lekar niche enter karein.</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <label class="block text-xs font-bold uppercase text-theme-900">Customer ka 4-Digit TV Drop Code Dalein *</label>
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <input type="text" id="dropOtpInput_${job.id}" maxlength="4" placeholder="Enter Drop OTP"
+                                    class="flex-1 bg-theme-50 px-4 py-3.5 rounded-xl border border-theme-300 text-base font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-theme-700">
+                                <button type="button" onclick="verifyDropAndOpenPayment('${job.id}')"
+                                    class="bg-theme-accent hover:bg-[#d18219] text-theme-900 font-extrabold px-6 py-3.5 rounded-xl shadow-md text-sm flex items-center justify-center gap-2">
+                                    Verify Drop & Collect Payment <i class="ph-bold ph-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+
+                // COMPLETED
+                return `
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-emerald-300 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">COMPLETED & PAID (${job.paymentMethod})</span>
+                        <h3 class="text-lg font-extrabold text-theme-900 mt-2">${job.customerName} (${job.id})</h3>
+                        <p class="text-xs text-theme-800">${job.tvBrand} • Amount: <strong>₹${job.amount}</strong></p>
+                    </div>
+                    <img src="${job.tvPhotoData}" alt="TV" class="w-14 h-14 rounded-xl object-cover border border-theme-300">
+                </div>`;
+            }).join('');
+        }
+
+        function verifyHomeVisit(jobId) {
+            const otpVal = (document.getElementById('visitOtpInput_' + jobId).value || '').trim();
+            const fileInput = document.getElementById('tvPhotoInput_' + jobId);
+
+            const jobs = getJobs();
+            const idx = jobs.findIndex(j => j.id === jobId);
+            if (idx === -1) return;
+
+            if (otpVal !== jobs[idx].visitOtp) {
+                alert('Galat Visit OTP! Customer ke WhatsApp par aaya hua sahi 4-digit code dalein.');
+                return;
+            }
+            if (!fileInput.files || !fileInput.files[0]) {
+                alert('Kripya TV ki photo click ya upload karein.');
+                return;
+            }
+
+            // Compress image slightly using canvas so localStorage stays fast and clean
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 700;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+                    jobs[idx].status = 'VISITED_VERIFIED';
+                    jobs[idx].visitVerifiedAt = new Date().toLocaleString('en-IN');
+                    jobs[idx].tvPhotoData = compressedDataUrl;
+                    saveJobs(jobs);
+                    renderTechJobs();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        }
+
+        function verifyDropAndOpenPayment(jobId) {
+            const dropVal = (document.getElementById('dropOtpInput_' + jobId).value || '').trim();
+            const jobs = getJobs();
+            const job = jobs.find(j => j.id === jobId);
+            if (!job) return;
+
+            if (dropVal !== job.dropOtp) {
+                alert('Galat TV Drop Code! Admin ne customer ko jo Drop Code bheja hai wahi enter karein.');
+                return;
+            }
+
+            activePaymentJobId = jobId;
+            document.getElementById('modalFinalAmount').value = job.amount || 0;
+            selectPayMode('ONLINE');
+            document.getElementById('paymentModal').classList.remove('hidden');
+        }
+
+        function selectPayMode(mode) {
+            selectedPaymentMode = mode;
+            const btnOnline = document.getElementById('btnPayOnline');
+            const btnCash = document.getElementById('btnPayCash');
+            const qrBox = document.getElementById('onlineQrBox');
+            const cashBox = document.getElementById('cashConfirmBox');
+
+            if (mode === 'ONLINE') {
+                btnOnline.className = 'py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-theme-700 bg-theme-700 text-white flex items-center justify-center gap-1.5';
+                btnCash.className = 'py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-theme-300 bg-theme-50 text-theme-900 flex items-center justify-center gap-1.5';
+                qrBox.classList.remove('hidden');
+                cashBox.classList.add('hidden');
+                updateModalQr();
+            } else {
+                btnCash.className = 'py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-emerald-600 bg-emerald-600 text-white flex items-center justify-center gap-1.5';
+                btnOnline.className = 'py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-theme-300 bg-theme-50 text-theme-900 flex items-center justify-center gap-1.5';
+                cashBox.classList.remove('hidden');
+                qrBox.classList.add('hidden');
+            }
+        }
+
+        function updateModalQr() {
+            const s = getSettings();
+            const amt = Number(document.getElementById('modalFinalAmount').value) || 0;
+            const qrImg = document.getElementById('modalQrImage');
+            document.getElementById('modalMerchantLabel').textContent = `${s.merchantName} (${s.upiId})`;
+
+            if (s.qrImageData) {
+                qrImg.src = s.qrImageData;
+            } else {
+                const upiUri = `upi://pay?pa=${encodeURIComponent(s.upiId)}&pn=${encodeURIComponent(s.merchantName)}&am=${amt}&cu=INR`;
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(upiUri)}`;
+            }
+        }
+
+        document.getElementById('modalFinalAmount').addEventListener('input', function () {
+            if (selectedPaymentMode === 'ONLINE') updateModalQr();
+        });
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.add('hidden');
+            activePaymentJobId = null;
+        }
+
+        function finalizeJobPayment() {
+            if (!activePaymentJobId) return;
+            const finalAmt = Number(document.getElementById('modalFinalAmount').value) || 0;
+            const jobs = getJobs();
+            const idx = jobs.findIndex(j => j.id === activePaymentJobId);
+            if (idx !== -1) {
+                jobs[idx].amount = finalAmt;
+                jobs[idx].paymentMethod = selectedPaymentMode === 'ONLINE' ? 'Online (Razorpay QR)' : 'Cash';
+                jobs[idx].status = 'COMPLETED';
+                jobs[idx].completedAt = new Date().toLocaleString('en-IN');
+                saveJobs(jobs);
+            }
+            closePaymentModal();
+            renderTechJobs();
+        }
+
+        renderTechJobs();
+    </script>
+</body>
+</html>
