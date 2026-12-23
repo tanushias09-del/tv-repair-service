@@ -1,6 +1,6 @@
 // NO.1 TV REPAIR IN NOIDA - Cloud-Synced Portal Store & Device-Bound Auth Engine
 const SUPABASE_URL = 'https://yvrirdnffoqjnbjmheha.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_hw_njbOJFPTbl_7eXNPjxQ_1gkoCuRs';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl2cmlyZG5mZm9xam5iam1oZWhhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzc1NzcsImV4cCI6MjExMzYxMzU3N30.h0zYWUp4y3GJTRo-iWYBLAQUj4SVzk3Vs-IsbBwArvY';
 
 const STORE_KEYS = {
     ADMIN_HASH: 'no1tv_admin_pass_hash_v2',
@@ -45,6 +45,7 @@ async function pushKeyToCloud(key, parsedValue) {
             method: 'POST',
             headers: {
                 'apikey': SUPABASE_KEY,
+                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
                 'Prefer': 'resolution=merge-duplicates'
             },
@@ -64,7 +65,8 @@ async function pullAllFromCloud() {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/portal_store?select=key,value`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY
+                'apikey': SUPABASE_KEY,
+                'Authorization': `Bearer ${SUPABASE_KEY}`
             }
         });
         if (!res.ok) return false;
