@@ -350,6 +350,12 @@
             closePaymentModal();
             renderTechJobs();
         }
+if (!requireRole('technician')) return;
+
+window.addEventListener('focus', () => {
+    if (!requireRole('technician')) return;
+    renderTechJobs();
+});
 
         renderTechJobs();
     </script>
