@@ -102,6 +102,24 @@
 
         <!-- SECTION 1: META ADS COMPLAINT ENTRY & DIRECT SEND TO TECHNICIAN -->
         <section id="sec-dispatch" class="admin-section">
+
+            <!-- LIVE META / INSTAGRAM LEADS FROM SUPABASE -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-emerald-500/40 shadow-sm mb-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-theme-100">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                            LIVE SUPABASE SYNC
+                        </span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-theme-900 mt-1">Incoming Meta / Instagram Leads</h2>
+                    </div>
+                    <button type="button" onclick="pullInstaLeads().then(renderInstaLeads)"
+                        class="bg-theme-100 hover:bg-theme-300/50 text-theme-900 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                        <i class="ph-bold ph-arrows-clockwise"></i> Refresh Leads
+                    </button>
+                </div>
+                <div id="instaLeadsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div class="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-8 border border-theme-300/60 shadow-sm">
                     <div class="flex items-center justify-between mb-6 pb-4 border-b border-theme-100">
@@ -374,6 +392,7 @@
     <script src="portal-store.js"></script>
     <script>
         const adminSession = requireRole('admin');
+        let activeLeadIdToAssign = null;
 
         function togglePassVisibility(inputId, iconId) {
             const input = document.getElementById(inputId);
@@ -420,9 +439,72 @@
                 document.getElementById('noTechWarning').classList.add('hidden');
             }
 
+            renderInstaLeads();
             renderTechniciansList();
             renderAdminJobs();
             loadSettingsUI();
+        }
+
+        // 0. Render Incoming Meta / Instagram Leads
+        function renderInstaLeads() {
+            const container = document.getElementById('instaLeadsContainer');
+            if (!container) return;
+            const leads = getInstaLeads();
+
+            if (!leads.length) {
+                container.innerHTML = `<div class="col-span-full text-center py-6 bg-theme-50 rounded-2xl text-xs text-theme-800">Abhi koi nayi Meta/Instagram lead nahi aayi hai.</div>`;
+                return;
+            }
+
+            container.innerHTML = leads.slice(0, 12).map(lead => {
+                const isAssigned = (lead.status || '').toLowerCase() === 'assigned';
+                const shareText = `*NEW TV REPAIR LEAD*\nName: ${lead.customer_name || '-'}\nPhone: ${lead.phone || '-'}\nTV Brand: ${lead.tv_brand || '-'}\nService: ${lead.tv_service || '-'}\nProblem: ${lead.tv_problem || '-'}`;
+
+                return `
+                <div class="p-4 rounded-2xl border ${isAssigned ? 'bg-theme-50 border-theme-300/60 opacity-75' : 'bg-emerald-50/40 border-emerald-300'} flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isAssigned ? 'bg-theme-300/60 text-theme-900' : 'bg-emerald-600 text-white'}">
+                                ${isAssigned ? 'Assigned' : 'New Lead'}
+                            </span>
+                            <span class="text-[11px] text-theme-700 font-mono">#${lead.id}</span>
+                        </div>
+                        <h3 class="font-extrabold text-sm text-theme-900">${lead.customer_name || 'Unknown'}</h3>
+                        <p class="text-xs font-bold text-theme-700 mt-0.5">${lead.phone || 'No Phone'}</p>
+                        <p class="text-xs text-theme-800 mt-1"><strong>${lead.tv_brand || 'TV'}</strong> • ${lead.tv_service || ''}</p>
+                        <p class="text-xs text-theme-800 mt-0.5">Issue: ${lead.tv_problem || 'Not specified'}</p>
+                    </div>
+                    <div class="flex gap-2 pt-2 border-t border-theme-300/40">
+                        <button type="button" onclick="useLeadForDispatch('${lead.id}')"
+                            class="flex-1 bg-theme-700 hover:bg-theme-900 text-white text-xs font-bold py-2 px-3 rounded-xl">
+                            Assign Tech
+                        </button>
+                        <a href="https://wa.me/?text=${encodeURIComponent(shareText)}" target="_blank"
+                            class="bg-[#25D366] hover:bg-[#1ebe5c] text-white text-xs font-bold py-2 px-3 rounded-xl flex items-center gap-1">
+                            <i class="ph-fill ph-whatsapp-logo"></i> Share
+                        </a>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function useLeadForDispatch(leadId) {
+            const lead = getInstaLeads().find(l => String(l.id) === String(leadId));
+            if (!lead) return;
+
+            activeLeadIdToAssign = lead.id;
+            const digits10 = (lead.phone || '').replace(/\D/g, '').slice(-10);
+
+            document.getElementById('cSource').value = 'Meta Lead Form';
+            document.getElementById('cName').value = lead.customer_name || '';
+            document.getElementById('cPhone').value = digits10;
+            document.getElementById('cAddress').value = lead.area || 'Noida';
+            document.getElementById('cBrand').value = lead.tv_brand || '';
+            document.getElementById('cIssue').value = [lead.tv_service, lead.tv_problem].filter(Boolean).join(' - ');
+
+            const techSelect = document.getElementById('cTechSelect');
+            techSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            techSelect.focus();
         }
 
         // 1. Complaint Dispatch & Direct Send to Technician WhatsApp
@@ -466,6 +548,11 @@
             const jobs = getJobs();
             jobs.unshift(newJob);
             saveJobs(jobs);
+
+            if (activeLeadIdToAssign) {
+                updateInstaLeadStatus(activeLeadIdToAssign, 'assigned');
+                activeLeadIdToAssign = null;
+            }
 
             const techWaNumber = formatCleanPhone(tech.phone);
             const waText = `*NEW TV REPAIR COMPLAINT (${newJob.id})*\n` +
@@ -800,6 +887,10 @@
                 document.getElementById('eyeNewPass').className = 'ph-bold ph-eye text-lg';
             }
         });
+
+        // Live auto-refresh listeners
+        window.addEventListener('no1tv:leads-updated', renderInstaLeads);
+        window.addEventListener('no1tv:cloud-updated', refreshAll);
 
         refreshAll();
     </script>
