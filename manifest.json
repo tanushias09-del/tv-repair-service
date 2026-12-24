@@ -1,7 +1,8 @@
 {
-  "name": "NO.1 TV REPAIR IN NOIDA",
-  "short_name": "No1 TV Repair",
+  "name": "NO.1 TV Tech & Staff Panel",
+  "short_name": "Tech Panel",
   "start_url": "/staff-login.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0A1A1A",
   "theme_color": "#0A1A1A",
