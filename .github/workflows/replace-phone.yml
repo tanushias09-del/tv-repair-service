@@ -1,0 +1,54 @@
+name: Replace Phone Across Repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      old_phone:
+        description: 'Old phone number to replace'
+        required: true
+        default: '8700239344'
+      new_phone:
+        description: 'New phone number'
+        required: true
+        default: '2323232323'
+
+permissions:
+  contents: write
+
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace in all text/code files
+        run: |
+          OLD="${{ github.event.inputs.old_phone }}"
+          NEW="${{ github.event.inputs.new_phone }}"
+          python3 - <<'PY'
+          import os
+          old = os.environ["OLD"]
+          new = os.environ["NEW"]
+          exts = (".html", ".htm", ".js", ".json", ".css", ".txt", ".xml", ".svg", ".md")
+          skip_dirs = {".git", ".github", "node_modules"}
+          changed = 0
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in skip_dirs]
+              for fn in files:
+                  if fn.endswith(exts):
+                      p = os.path.join(root, fn)
+                      try:
+                          txt = open(p, "r", encoding="utf-8").read()
+                      except Exception:
+                          continue
+                      if old in txt:
+                          open(p, "w", encoding="utf-8").write(txt.replace(old, new))
+                          changed += 1
+                          print("Updated:", p)
+          print("Total files updated:", changed)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Update phone to ${{ github.event.inputs.new_phone }}" && git push)
