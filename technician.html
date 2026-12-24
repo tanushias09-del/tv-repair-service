@@ -54,7 +54,7 @@
         <div class="bg-white p-5 rounded-2xl border border-theme-300/60 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-lg sm:text-xl font-extrabold text-theme-900">Assigned TV Repair Jobs</h1>
-                <p class="text-xs text-theme-800">1. Verify Visit OTP and upload a TV photo on arrival. 2. Verify Drop OTP on delivery to complete payment.</p>
+                <p class="text-xs text-theme-800">1. Verify Visit OTP and click live TV photo on arrival. 2. Verify Drop OTP on delivery to complete payment.</p>
             </div>
             <button onclick="renderTechJobs()" class="bg-theme-100 hover:bg-theme-300/50 text-theme-900 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
                 <i class="ph-bold ph-arrows-clockwise"></i> Refresh
@@ -148,6 +148,7 @@
 
             container.innerHTML = myJobs.map(job => {
                 if (job.status === 'ASSIGNED') {
+                    const savedPreview = pendingJobPhotos[job.id] || '';
                     return `
                     <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-amber-400 shadow-sm space-y-5">
                         <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-theme-100">
@@ -176,13 +177,31 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">2. Capture or Select TV Photo (Camera / Gallery) *</label>
-                                <input type="file" id="tvPhotoInput_${job.id}" accept="image/*"
-                                    onchange="previewSelectedPhoto('${job.id}', this)"
-                                    class="w-full bg-theme-50 px-4 py-3 rounded-xl border border-theme-300 text-xs">
-                                <div id="photoPreviewWrap_${job.id}" class="hidden mt-2 flex items-center gap-3 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
-                                    <img id="photoPreviewImg_${job.id}" src="" alt="Preview" class="w-14 h-14 rounded-lg object-cover border border-emerald-300">
-                                    <span class="text-xs font-bold text-emerald-800">Photo attached & ready</span>
+                                <label class="block text-xs font-bold uppercase text-theme-900 mb-2">2. TV Photo (Click Live Camera or Select from Gallery) *</label>
+
+                                <!-- Hidden Camera & Gallery Inputs -->
+                                <input type="file" id="tvCameraInput_${job.id}" accept="image/*" capture="environment" class="hidden"
+                                    onchange="handlePhotoPicked('${job.id}', this)">
+                                <input type="file" id="tvGalleryInput_${job.id}" accept="image/*" class="hidden"
+                                    onchange="handlePhotoPicked('${job.id}', this)">
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button type="button" onclick="document.getElementById('tvCameraInput_${job.id}').click()"
+                                        class="bg-theme-900 hover:bg-theme-700 text-white font-bold py-3 px-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm">
+                                        <i class="ph-fill ph-camera text-lg text-theme-accent"></i> Live Camera
+                                    </button>
+                                    <button type="button" onclick="document.getElementById('tvGalleryInput_${job.id}').click()"
+                                        class="bg-theme-100 hover:bg-theme-300/60 text-theme-900 font-bold py-3 px-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 border border-theme-300">
+                                        <i class="ph-fill ph-images text-lg text-theme-700"></i> Gallery / Album
+                                    </button>
+                                </div>
+
+                                <div id="photoPreviewWrap_${job.id}" class="${savedPreview ? '' : 'hidden'} mt-3 flex items-center gap-3 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+                                    <img id="photoPreviewImg_${job.id}" src="${savedPreview}" alt="Preview" class="w-16 h-16 rounded-lg object-cover border border-emerald-300 bg-white">
+                                    <div class="text-xs">
+                                        <p class="font-bold text-emerald-800">Photo Attached Automatically!</p>
+                                        <p class="text-emerald-700">Ab neeche Verify Visit button dabayein.</p>
+                                    </div>
                                 </div>
                             </div>
 
@@ -242,24 +261,27 @@
             }).join('');
         }
 
-        async function previewSelectedPhoto(jobId, input) {
+        async function handlePhotoPicked(jobId, input) {
             const wrap = document.getElementById('photoPreviewWrap_' + jobId);
             const img = document.getElementById('photoPreviewImg_' + jobId);
-            if (!wrap || !img) return;
+            if (!wrap || !img || !input.files || !input.files[0]) return;
 
-            if (input.files && input.files[0]) {
-                try {
-                    const compressed = await compressImageFile(input.files[0], 600, 0.65);
-                    pendingJobPhotos[jobId] = compressed;
-                    img.src = compressed;
+            const file = input.files[0];
+            try {
+                // Background mein apne aap optimize hokar attach ho jayegi
+                const optimized = await compressImageFile(file, 600, 0.65);
+                pendingJobPhotos[jobId] = optimized;
+                img.src = optimized;
+                wrap.classList.remove('hidden');
+            } catch (err) {
+                // Fallback: agar compression fail ho toh seedha photo attach karein
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    pendingJobPhotos[jobId] = e.target.result;
+                    img.src = e.target.result;
                     wrap.classList.remove('hidden');
-                } catch (err) {
-                    alert('Photo read nahi ho payi. Dobara try karein.');
-                    wrap.classList.add('hidden');
-                }
-            } else {
-                delete pendingJobPhotos[jobId];
-                wrap.classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
             }
         }
 
@@ -267,7 +289,6 @@
             if (!requireRole('technician')) return;
 
             const otpInput = document.getElementById('visitOtpInput_' + jobId);
-            const fileInput = document.getElementById('tvPhotoInput_' + jobId);
             const btn = document.getElementById('verifyVisitBtn_' + jobId);
             const otpVal = (otpInput ? otpInput.value : '').trim();
 
@@ -280,18 +301,9 @@
                 return;
             }
 
-            let photoDataUrl = pendingJobPhotos[jobId] || '';
-            if (!photoDataUrl && fileInput && fileInput.files && fileInput.files[0]) {
-                try {
-                    photoDataUrl = await compressImageFile(fileInput.files[0], 600, 0.65);
-                } catch (err) {
-                    alert('Photo compress nahi ho payi. Dobara select karein.');
-                    return;
-                }
-            }
-
+            const photoDataUrl = pendingJobPhotos[jobId] || '';
             if (!photoDataUrl) {
-                alert('Please capture or upload a TV photo.');
+                alert('Please click a live TV photo or select one from Gallery first.');
                 return;
             }
 
@@ -400,9 +412,18 @@
             renderTechJobs();
         }
 
-        // Nayi job assign hote hi screen auto-refresh ho jaye
-        window.addEventListener('no1tv:tech-job-assigned', renderTechJobs);
-        window.addEventListener('no1tv:cloud-updated', renderTechJobs);
+        // Safe auto-refresh: agar technician OTP type kar raha hai ya photo attach hai toh screen disturb nahi hogi
+        function safeAutoRefresh() {
+            const activeTag = document.activeElement ? document.activeElement.tagName : '';
+            const hasPendingPhoto = Object.keys(pendingJobPhotos).length > 0;
+            if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || hasPendingPhoto || activePaymentJobId) {
+                return;
+            }
+            renderTechJobs();
+        }
+
+        window.addEventListener('no1tv:tech-job-assigned', safeAutoRefresh);
+        window.addEventListener('no1tv:cloud-updated', safeAutoRefresh);
 
         renderTechJobs();
     </script>
