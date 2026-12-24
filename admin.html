@@ -964,26 +964,33 @@
             }
         }
 
-        async function withAdminOneSignal(fn) {
-            window.OneSignalDeferred = window.OneSignalDeferred || [];
-            return new Promise((resolve, reject) => {
-                const timer = setTimeout(() => reject(new Error("OneSignal SDK timeout")), 8000);
-                window.OneSignalDeferred.push(async function (OneSignal) {
+    async function withAdminOneSignal(fn) {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("OneSignal SDK timeout")), 8000);
+        window.OneSignalDeferred.push(async function (OneSignal) {
+            try {
+                if (!window.__no1tvOsInitDone) {
                     try {
-                        if (!window.__no1tvOsInitDone) {
-                            await OneSignal.init({ appId: ADMIN_ONESIGNAL_APP_ID });
-                            window.__no1tvOsInitDone = true;
+                        await OneSignal.init({ appId: ADMIN_ONESIGNAL_APP_ID });
+                    } catch (initErr) {
+                        const msg = String(initErr?.message || initErr || "");
+                        if (!/already initialized/i.test(msg)) {
+                            throw initErr;
                         }
-                        const res = await fn(OneSignal);
-                        clearTimeout(timer);
-                        resolve(res);
-                    } catch (e) {
-                        clearTimeout(timer);
-                        reject(e);
                     }
-                });
-            });
-        }
+                    window.__no1tvOsInitDone = true;
+                }
+                const res = await fn(OneSignal);
+                clearTimeout(timer);
+                resolve(res);
+            } catch (e) {
+                clearTimeout(timer);
+                reject(e);
+            }
+        });
+    });
+}
 
         async function refreshAdminPushUI() {
             if (!("Notification" in window)) {
