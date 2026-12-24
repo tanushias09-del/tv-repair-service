@@ -10,7 +10,8 @@ const STORE_KEYS = {
     SETTINGS: 'no1tv_settings_v1',
     INSTA_LEADS: 'no1tv_insta_leads_v1',
     LAST_LEAD_ID: 'no1tv_last_seen_lead_id_v1',
-    SEEN_TECH_JOBS: 'no1tv_seen_tech_jobs_v1'
+    SEEN_TECH_JOBS: 'no1tv_seen_tech_jobs_v1',
+    ADMIN_SEEN_JOB_STATES: 'no1tv_admin_seen_job_states_v1'
 };
 
 const SYNCED_KEYS = [
@@ -39,7 +40,7 @@ function getDeviceId() {
     return id;
 }
 
-// --- Photo Compression Helper (Fixes blank camera uploads) ---
+// --- Photo Compression Helper ---
 function compressImageFile(file, maxWidth = 800, quality = 0.6) {
     return new Promise((resolve, reject) => {
         if (!file) return reject(new Error('No file selected'));
@@ -81,7 +82,7 @@ function playLeadAlertSound() {
             const gain = ctx.createGain();
             osc.type = 'sine';
             osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-            gain.gain.setValueAtTime(0.2, now + idx * 0.16);
+            gain.gain.setValueAtTime(0.22, now + idx * 0.16);
             gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
             osc.connect(gain);
             gain.connect(ctx.destination);
@@ -93,7 +94,7 @@ function playLeadAlertSound() {
     }
 }
 
-// --- Floating Alert Popup (Admin New Lead / Technician Assigned Job) ---
+// --- Floating Alert Popup ---
 function showAlertPopup({ badge, borderColor, badgeBg, title, subtitle, details, phone }) {
     if (!document.body) return;
     const existing = document.getElementById('no1tv-lead-alert-toast');
@@ -170,7 +171,6 @@ async function pullInstaLeads() {
             } else if (Number(latestLead.id) > lastSeenId) {
                 localStorage.setItem(STORE_KEYS.LAST_LEAD_ID, String(latestLead.id));
 
-                // Sirf ADMIN ko nayi lead ka notification dikhayein
                 const session = getSession();
                 if (session && session.role === 'admin') {
                     playLeadAlertSound();
@@ -233,6 +233,61 @@ async function updateInstaLeadStatus(leadId, newStatus) {
     }
 }
 
+// --- Admin Live Alerts for Technician Pickup (Visit OTP) & Payment Completed ---
+function checkJobUpdatesForAdmin(session) {
+    if (!session || session.role !== 'admin') return;
+    const allJobs = getJobs();
+
+    const currentStates = {};
+    allJobs.forEach(j => { currentStates[j.id] = j.status; });
+
+    const seenRaw = localStorage.getItem(STORE_KEYS.ADMIN_SEEN_JOB_STATES);
+    if (!seenRaw) {
+        // First load baseline
+        localStorage.setItem(STORE_KEYS.ADMIN_SEEN_JOB_STATES, JSON.stringify(currentStates));
+        return;
+    }
+
+    let prevStates = {};
+    try { prevStates = JSON.parse(seenRaw) || {}; } catch (e) { prevStates = {}; }
+
+    let latestEvent = null;
+
+    for (const job of allJobs) {
+        const prev = prevStates[job.id];
+        if (prev && prev !== job.status) {
+            if (job.status === 'VISITED_VERIFIED') {
+                latestEvent = {
+                    badge: 'PICKUP / VISIT VERIFIED',
+                    borderColor: '#38bdf8',
+                    badgeBg: '#38bdf8',
+                    title: `${job.techName || 'Technician'} verified Visit OTP`,
+                    subtitle: `<strong>${job.customerName}</strong> &bull; ${job.tvBrand}`,
+                    details: `TV photo uploaded (${job.id})`,
+                    phone: job.customerPhone || ''
+                };
+            } else if (job.status === 'COMPLETED') {
+                latestEvent = {
+                    badge: 'PAYMENT RECEIVED',
+                    borderColor: '#10b981',
+                    badgeBg: '#10b981',
+                    title: `₹${job.amount || 0} Received (${job.paymentMethod || 'Paid'})`,
+                    subtitle: `<strong>${job.customerName}</strong> &bull; Tech: ${job.techName || ''}`,
+                    details: `Job ${job.id} completed & closed!`,
+                    phone: job.customerPhone || ''
+                };
+            }
+        }
+    }
+
+    localStorage.setItem(STORE_KEYS.ADMIN_SEEN_JOB_STATES, JSON.stringify(currentStates));
+
+    if (latestEvent) {
+        playLeadAlertSound();
+        showAlertPopup(latestEvent);
+    }
+}
+
 // --- Check Newly Assigned Jobs for Logged-in Technician ---
 function checkNewAssignedJobsForTech(session) {
     if (!session || session.role !== 'technician') return;
@@ -245,7 +300,6 @@ function checkNewAssignedJobsForTech(session) {
 
     const seenRaw = localStorage.getItem(STORE_KEYS.SEEN_TECH_JOBS);
     if (!seenRaw) {
-        // First load baseline
         localStorage.setItem(STORE_KEYS.SEEN_TECH_JOBS, JSON.stringify(myJobs.map(j => j.id)));
         return;
     }
@@ -265,8 +319,8 @@ function checkNewAssignedJobsForTech(session) {
             badgeBg: '#38bdf8',
             title: latestJob.customerName || latestJob.customer_name || 'New Complaint',
             subtitle: `<strong>${latestJob.tvBrand || latestJob.tv_brand || 'TV'}</strong> &bull; ${latestJob.area || latestJob.address || 'Noida'}`,
-            details: `Issue: ${latestJob.problem || latestJob.tv_problem || 'Check dashboard'}`,
-            phone: latestJob.phone || latestJob.customerPhone || ''
+            details: `Issue: ${latestJob.issue || latestJob.problem || latestJob.tv_problem || 'Check dashboard'}`,
+            phone: latestJob.customerPhone || latestJob.phone || ''
         });
 
         window.dispatchEvent(new CustomEvent('no1tv:tech-job-assigned', { detail: latestJob }));
@@ -321,7 +375,7 @@ async function pullAllFromCloud() {
             }
         }
 
-        // Instant Technician Revocation & Assigned Job Alert Check
+        // Role-based live checks
         const sessionRaw = localStorage.getItem(STORE_KEYS.SESSION);
         if (sessionRaw) {
             const session = JSON.parse(sessionRaw);
@@ -335,8 +389,11 @@ async function pullAllFromCloud() {
                 } else {
                     checkNewAssignedJobsForTech(session);
                 }
+            } else if (session && session.role === 'admin') {
+                checkJobUpdatesForAdmin(session);
             }
         }
+
         if (changed) {
             window.dispatchEvent(new CustomEvent('no1tv:cloud-updated'));
         }
