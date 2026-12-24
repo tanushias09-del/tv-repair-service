@@ -131,6 +131,7 @@
 
         let activePaymentJobId = null;
         let selectedPaymentMode = 'ONLINE';
+        const pendingJobPhotos = {};
 
         function renderTechJobs() {
             const activeSession = requireRole('technician');
@@ -175,8 +176,8 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">2. Capture or Upload Live TV Photo *</label>
-                                <input type="file" id="tvPhotoInput_${job.id}" accept="image/*" capture="environment"
+                                <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">2. Capture or Select TV Photo (Camera / Gallery) *</label>
+                                <input type="file" id="tvPhotoInput_${job.id}" accept="image/*"
                                     onchange="previewSelectedPhoto('${job.id}', this)"
                                     class="w-full bg-theme-50 px-4 py-3 rounded-xl border border-theme-300 text-xs">
                                 <div id="photoPreviewWrap_${job.id}" class="hidden mt-2 flex items-center gap-3 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
@@ -241,23 +242,28 @@
             }).join('');
         }
 
-        function previewSelectedPhoto(jobId, input) {
+        async function previewSelectedPhoto(jobId, input) {
             const wrap = document.getElementById('photoPreviewWrap_' + jobId);
             const img = document.getElementById('photoPreviewImg_' + jobId);
             if (!wrap || !img) return;
+
             if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    img.src = e.target.result;
+                try {
+                    const compressed = await compressImageFile(input.files[0], 600, 0.65);
+                    pendingJobPhotos[jobId] = compressed;
+                    img.src = compressed;
                     wrap.classList.remove('hidden');
-                };
-                reader.readAsDataURL(input.files[0]);
+                } catch (err) {
+                    alert('Photo read nahi ho payi. Dobara try karein.');
+                    wrap.classList.add('hidden');
+                }
             } else {
+                delete pendingJobPhotos[jobId];
                 wrap.classList.add('hidden');
             }
         }
 
-        function verifyHomeVisit(jobId) {
+        async function verifyHomeVisit(jobId) {
             if (!requireRole('technician')) return;
 
             const otpInput = document.getElementById('visitOtpInput_' + jobId);
@@ -273,7 +279,18 @@
                 alert('Invalid Visit OTP. Enter the 4-digit code sent to the customer.');
                 return;
             }
-            if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+
+            let photoDataUrl = pendingJobPhotos[jobId] || '';
+            if (!photoDataUrl && fileInput && fileInput.files && fileInput.files[0]) {
+                try {
+                    photoDataUrl = await compressImageFile(fileInput.files[0], 600, 0.65);
+                } catch (err) {
+                    alert('Photo compress nahi ho payi. Dobara select karein.');
+                    return;
+                }
+            }
+
+            if (!photoDataUrl) {
                 alert('Please capture or upload a TV photo.');
                 return;
             }
@@ -283,57 +300,23 @@
                 btn.textContent = 'Uploading & Verifying...';
             }
 
-            const commitVisit = (photoDataUrl) => {
-                try {
-                    const freshJobs = getJobs();
-                    const freshIdx = freshJobs.findIndex(j => j.id === jobId);
-                    if (freshIdx === -1) return;
-                    freshJobs[freshIdx].status = 'VISITED_VERIFIED';
-                    freshJobs[freshIdx].visitVerifiedAt = new Date().toLocaleString('en-IN');
-                    freshJobs[freshIdx].tvPhotoData = photoDataUrl;
-                    saveJobs(freshJobs);
-                    renderTechJobs();
-                } catch (err) {
-                    if (btn) {
-                        btn.disabled = false;
-                        btn.textContent = 'Verify Visit & Upload TV Photo';
-                    }
-                    alert('Could not save photo (storage full or unsupported image). Try a smaller photo or delete old completed jobs in Admin.');
-                }
-            };
-
-            const reader = new FileReader();
-            reader.onerror = function () {
+            try {
+                const freshJobs = getJobs();
+                const freshIdx = freshJobs.findIndex(j => j.id === jobId);
+                if (freshIdx === -1) return;
+                freshJobs[freshIdx].status = 'VISITED_VERIFIED';
+                freshJobs[freshIdx].visitVerifiedAt = new Date().toLocaleString('en-IN');
+                freshJobs[freshIdx].tvPhotoData = photoDataUrl;
+                saveJobs(freshJobs);
+                delete pendingJobPhotos[jobId];
+                renderTechJobs();
+            } catch (err) {
                 if (btn) {
                     btn.disabled = false;
                     btn.textContent = 'Verify Visit & Upload TV Photo';
                 }
-                alert('Unable to read the selected photo. Please choose another image.');
-            };
-            reader.onload = function (e) {
-                const rawDataUrl = e.target.result;
-                const img = new Image();
-                img.onerror = function () {
-                    commitVisit(rawDataUrl);
-                };
-                img.onload = function () {
-                    try {
-                        const canvas = document.createElement('canvas');
-                        const maxW = 600;
-                        const scale = Math.min(1, maxW / img.width);
-                        canvas.width = Math.round(img.width * scale);
-                        canvas.height = Math.round(img.height * scale);
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.65);
-                        commitVisit(compressedDataUrl);
-                    } catch (err) {
-                        commitVisit(rawDataUrl);
-                    }
-                };
-                img.src = rawDataUrl;
-            };
-            reader.readAsDataURL(fileInput.files[0]);
+                alert('Could not save photo. Try deleting old completed jobs in Admin.');
+            }
         }
 
         function verifyDropAndOpenPayment(jobId) {
@@ -416,6 +399,10 @@
             closePaymentModal();
             renderTechJobs();
         }
+
+        // Nayi job assign hote hi screen auto-refresh ho jaye
+        window.addEventListener('no1tv:tech-job-assigned', renderTechJobs);
+        window.addEventListener('no1tv:cloud-updated', renderTechJobs);
 
         renderTechJobs();
     </script>
