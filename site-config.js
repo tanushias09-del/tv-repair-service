@@ -1,9 +1,9 @@
 // site-config.js — Master Contact Config
 window.SITE_CONFIG = {
-  phone: "2323232323",
+  phone: "8743986712",
   phoneFormatted: "+91 23232-32323",
-  whatsapp: "912323232323",
-  oldPhones: ["2323232323", "912323232323", "+912323232323", "+91 2323232323", "87002-39344"]
+  whatsapp: "918743986712",
+  oldPhones: ["8743986712", "918743986712", "+918743986712", "+91 8743986712", "87002-39344"]
 };
 
 (function applyMasterPhone() {
