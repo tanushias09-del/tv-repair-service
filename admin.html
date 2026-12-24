@@ -35,7 +35,7 @@
     <meta name="theme-color" content="#0A1A1A">
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
-<body class="font-sans bg-[#F8F7F4] text-theme-900 min-h-screen flex flex-col">
+<body class="font-sans bg-[#F8F7F4] text-theme-900 min-h-screen flex flex-col pb-24">
 
     <!-- Admin Header -->
     <header class="sticky top-0 z-40 bg-theme-900 text-white border-b border-theme-800 shadow-md">
@@ -52,36 +52,36 @@
                 <a href="index.html" class="text-xs font-semibold bg-theme-800 hover:bg-theme-700 px-3 py-2 rounded-xl flex items-center gap-1.5">
                     <i class="ph ph-globe"></i> <span class="hidden sm:inline">Website</span>
                 </a>
-                <button onclick="logoutStaff()" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                <button type="button" onclick="logoutStaff()" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5">
                     <i class="ph-bold ph-sign-out"></i> Logout
                 </button>
             </div>
         </div>
 
         <!-- Navigation Tabs -->
-        <div class="bg-theme-800/90 border-t border-theme-700/50 overflow-x-auto">
+        <div class="bg-theme-800/95 border-t border-theme-700/50 overflow-x-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-2 py-2 min-w-max">
-                <button onclick="showSection('dispatch')" id="nav-dispatch"
-                    class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-theme-accent text-theme-900 flex items-center gap-1.5">
-                    <i class="ph-fill ph-paper-plane-tilt"></i> 1. Meta Ads Complaint & Assign
+                <button type="button" onclick="showSection('dispatch')" id="nav-dispatch"
+                    class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-theme-accent text-theme-900 flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                    <i class="ph-fill ph-paper-plane-tilt"></i> 1. Meta Ads Complaint &amp; Assign
                 </button>
-                <button onclick="showSection('customerPortal')" id="nav-customerPortal"
-                    class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-theme-100 hover:bg-theme-700 flex items-center gap-1.5">
-                    <i class="ph-fill ph-shield-checkered"></i> 2. Customer OTP & Verification Portal (Admin Only)
+                <button type="button" onclick="showSection('customerPortal')" id="nav-customerPortal"
+                    class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-theme-100 hover:bg-theme-700 flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                    <i class="ph-fill ph-shield-checkered"></i> 2. Customer OTP &amp; Verification Portal (Admin Only)
                 </button>
-                <button onclick="showSection('technicians')" id="nav-technicians"
-                    class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-theme-100 hover:bg-theme-700 flex items-center gap-1.5">
-                    <i class="ph-fill ph-users-three"></i> 3. Hire & Manage Technicians
+                <button type="button" onclick="showSection('technicians')" id="nav-technicians"
+                    class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-theme-100 hover:bg-theme-700 flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                    <i class="ph-fill ph-users-three"></i> 3. Hire &amp; Manage Technicians
                 </button>
-                <button onclick="showSection('settings')" id="nav-settings"
-                    class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-theme-100 hover:bg-theme-700 flex items-center gap-1.5">
-                    <i class="ph-fill ph-qr-code"></i> 4. Razorpay QR & Security
+                <button type="button" onclick="showSection('settings')" id="nav-settings"
+                    class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-theme-100 hover:bg-theme-700 flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                    <i class="ph-fill ph-qr-code"></i> 4. Razorpay QR &amp; Security
                 </button>
             </div>
         </div>
     </header>
 
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 scroll-mt-32">
 
         <!-- Stats Strip -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -94,7 +94,7 @@
                 <p id="statActiveJobs" class="text-2xl sm:text-3xl font-extrabold text-theme-900 mt-1">0</p>
             </div>
             <div class="bg-white p-4 sm:p-5 rounded-2xl border border-theme-300/50 shadow-sm">
-                <p class="text-xs font-bold text-emerald-600 uppercase">Completed & Paid</p>
+                <p class="text-xs font-bold text-emerald-600 uppercase">Completed &amp; Paid</p>
                 <p id="statCompletedJobs" class="text-2xl sm:text-3xl font-extrabold text-theme-900 mt-1">0</p>
             </div>
             <div class="bg-white p-4 sm:p-5 rounded-2xl border border-theme-300/50 shadow-sm">
@@ -104,7 +104,7 @@
         </div>
 
         <!-- SECTION 1: META ADS COMPLAINT ENTRY & DIRECT SEND TO TECHNICIAN -->
-        <section id="sec-dispatch" class="admin-section">
+        <section id="sec-dispatch" class="admin-section scroll-mt-32">
 
             <!-- LIVE META / INSTAGRAM LEADS FROM SUPABASE -->
             <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-emerald-500/40 shadow-sm mb-8">
@@ -128,7 +128,7 @@
                     <div class="flex items-center justify-between mb-6 pb-4 border-b border-theme-100">
                         <div>
                             <span class="text-xs font-bold text-theme-700 uppercase tracking-wider">Meta Ads Lead Dispatch</span>
-                            <h2 class="text-xl sm:text-2xl font-extrabold text-theme-900">New Complaint Entry & Send to Technician</h2>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-theme-900">New Complaint Entry &amp; Send to Technician</h2>
                         </div>
                         <span class="bg-theme-100 text-theme-800 text-xs font-bold px-3 py-1.5 rounded-full">Auto OTP Enabled</span>
                     </div>
@@ -197,13 +197,13 @@
                                 <option value="">-- Choose Technician --</option>
                             </select>
                             <p id="noTechWarning" class="hidden text-xs text-red-600 font-semibold mt-2">
-                                No active technicians available. Add one under "3. Hire & Manage Technicians".
+                                No active technicians available. Add one under "3. Hire &amp; Manage Technicians".
                             </p>
                         </div>
 
                         <button type="submit"
                             class="w-full bg-[#25D366] hover:bg-[#1ebe5c] text-white font-extrabold py-4 px-6 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 text-base">
-                            <i class="ph-fill ph-whatsapp-logo text-2xl"></i> Save Complaint & Send Directly to Technician's WhatsApp
+                            <i class="ph-fill ph-whatsapp-logo text-2xl"></i> Save Complaint &amp; Send Directly to Technician's WhatsApp
                         </button>
                     </form>
                 </div>
@@ -219,7 +219,7 @@
                             <li><strong>Send to Tech:</strong> Opens the technician's WhatsApp chat with the pre-filled complaint brief.</li>
                             <li><strong>Customer OTP Portal:</strong> Dispatch the thank-you message and <strong>Visit OTP</strong> to the customer from Tab 2.</li>
                             <li><strong>Home Verification:</strong> Technician verifies the Visit OTP on-site and uploads a live TV photograph.</li>
-                            <li><strong>Drop & Razorpay QR:</strong> On delivery, the customer provides the <strong>Drop OTP</strong> to unlock the Razorpay QR or Cash confirmation.</li>
+                            <li><strong>Drop &amp; Razorpay QR:</strong> On delivery, the customer provides the <strong>Drop OTP</strong> to unlock the Razorpay QR or Cash confirmation.</li>
                         </ol>
                     </div>
                 </div>
@@ -234,7 +234,7 @@
                         <span class="inline-flex items-center gap-1.5 bg-red-100 text-red-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
                             <i class="ph-fill ph-eye-slash"></i> ADMIN ONLY • TECHNICIANS CANNOT ACCESS THIS PORTAL
                         </span>
-                        <h2 class="text-2xl font-extrabold text-theme-900">Customer Thank You, Visit OTP & Drop OTP Control</h2>
+                        <h2 class="text-2xl font-extrabold text-theme-900">Customer Thank You, Visit OTP &amp; Drop OTP Control</h2>
                         <p class="text-sm text-theme-800 mt-1">Send thank-you messages, Visit OTPs, and Drop OTPs via WhatsApp, and review uploaded TV photos and payment status.</p>
                     </div>
                 </div>
@@ -320,7 +320,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <!-- Razorpay QR / UPI Setup -->
                 <div class="bg-white rounded-3xl p-6 sm:p-8 border border-theme-300/60 shadow-sm">
-                    <h2 class="text-xl font-extrabold text-theme-900 mb-2">Razorpay QR & Payment Setup</h2>
+                    <h2 class="text-xl font-extrabold text-theme-900 mb-2">Razorpay QR &amp; Payment Setup</h2>
                     <p class="text-xs text-theme-800 mb-6">When the technician selects Online payment at drop-off, this Razorpay QR code is displayed for settlement.</p>
 
                     <form id="paymentSettingsForm" class="space-y-4">
@@ -397,6 +397,20 @@
         const adminSession = requireRole('admin');
         let activeLeadIdToAssign = null;
 
+        function safeCleanPhone(phone) {
+            if (typeof formatCleanPhone === 'function') return formatCleanPhone(phone);
+            const digits = String(phone || '').replace(/\D/g, '');
+            if (digits.length === 10) return '91' + digits;
+            return digits;
+        }
+
+        function buildWhatsAppUrl(phone, text) {
+            const encoded = encodeURIComponent(text || '');
+            return phone
+                ? `https://api.whatsapp.com/send?phone=${phone}&text=${encoded}`
+                : `https://api.whatsapp.com/send?text=${encoded}`;
+        }
+
         function togglePassVisibility(inputId, iconId) {
             const input = document.getElementById(inputId);
             const icon = document.getElementById(iconId);
@@ -415,9 +429,9 @@
             document.getElementById('sec-' + name).classList.remove('hidden');
 
             document.querySelectorAll('.nav-tab').forEach(btn => {
-                btn.className = 'nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-theme-100 hover:bg-theme-700 flex items-center gap-1.5';
+                btn.className = 'nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-theme-100 hover:bg-theme-700 flex items-center gap-1.5 whitespace-nowrap shrink-0';
             });
-            document.getElementById('nav-' + name).className = 'nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-theme-accent text-theme-900 flex items-center gap-1.5';
+            document.getElementById('nav-' + name).className = 'nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-theme-accent text-theme-900 flex items-center gap-1.5 whitespace-nowrap shrink-0';
 
             refreshAll();
         }
@@ -482,7 +496,7 @@
                             class="flex-1 bg-theme-700 hover:bg-theme-900 text-white text-xs font-bold py-2 px-3 rounded-xl">
                             Assign Tech
                         </button>
-                        <a href="https://wa.me/?text=${encodeURIComponent(shareText)}" target="_blank"
+                        <a href="${buildWhatsAppUrl('', shareText)}" target="_blank" rel="noopener noreferrer"
                             class="bg-[#25D366] hover:bg-[#1ebe5c] text-white text-xs font-bold py-2 px-3 rounded-xl flex items-center gap-1">
                             <i class="ph-fill ph-whatsapp-logo"></i> Share
                         </a>
@@ -557,7 +571,7 @@
                 activeLeadIdToAssign = null;
             }
 
-            const techWaNumber = formatCleanPhone(tech.phone);
+            const techWaNumber = safeCleanPhone(tech.phone);
             const waText = `*NEW TV REPAIR COMPLAINT (${newJob.id})*\n` +
                 `*NO.1 TV REPAIR IN NOIDA*\n\n` +
                 `*Customer:* ${newJob.customerName}\n` +
@@ -568,7 +582,7 @@
                 `*Est. Charge:* ₹${newJob.amount}\n\n` +
                 `*ACTION REQUIRED:* Sign in to the Technician Panel on arrival, verify the customer's *Visit OTP*, and upload a live TV photo.`;
 
-            window.open(`https://wa.me/${techWaNumber}?text=${encodeURIComponent(waText)}`, '_blank');
+            window.open(buildWhatsAppUrl(techWaNumber, waText), '_blank', 'noopener,noreferrer');
 
             this.reset();
             document.getElementById('cAmount').value = '250';
@@ -587,7 +601,7 @@
             }
 
             container.innerHTML = jobs.map(job => {
-                const custWa = formatCleanPhone(job.customerPhone);
+                const custWa = safeCleanPhone(job.customerPhone);
 
                 const thankYouVisitMsg = `Hello *${job.customerName}*,\n\n` +
                     `*Thank you for contacting NO.1 TV REPAIR IN NOIDA!*\n` +
@@ -605,7 +619,7 @@
                 if (job.status === 'ASSIGNED') {
                     statusBadge = '<span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">1. Assigned (Visit Pending)</span>';
                 } else if (job.status === 'VISITED_VERIFIED') {
-                    statusBadge = '<span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">2. Home Visited & Photo Uploaded</span>';
+                    statusBadge = '<span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">2. Home Visited &amp; Photo Uploaded</span>';
                 } else {
                     statusBadge = `<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">3. Completed (${job.paymentMethod})</span>`;
                 }
@@ -620,7 +634,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             ${statusBadge}
-                            <button onclick="deleteJob('${job.id}')" title="Delete Complaint"
+                            <button type="button" onclick="deleteJob('${job.id}')" title="Delete Complaint"
                                 class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1">
                                 <i class="ph-bold ph-trash"></i> Delete
                             </button>
@@ -652,11 +666,11 @@
                         <!-- Send WhatsApp Messages to Customer -->
                         <div class="bg-white p-4 rounded-xl border border-theme-300/60 space-y-2.5">
                             <p class="text-[11px] font-bold uppercase text-theme-700">Customer WhatsApp Dispatch</p>
-                            <a href="https://wa.me/${custWa}?text=${encodeURIComponent(thankYouVisitMsg)}" target="_blank"
+                            <a href="${buildWhatsAppUrl(custWa, thankYouVisitMsg)}" target="_blank" rel="noopener noreferrer"
                                 class="w-full bg-theme-700 hover:bg-theme-900 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors">
                                 <i class="ph-fill ph-whatsapp-logo text-base text-theme-accent"></i> Send Thank You + Visit OTP
                             </a>
-                            <a href="https://wa.me/${custWa}?text=${encodeURIComponent(dropOtpMsg)}" target="_blank"
+                            <a href="${buildWhatsAppUrl(custWa, dropOtpMsg)}" target="_blank" rel="noopener noreferrer"
                                 class="w-full bg-theme-accent hover:bg-[#d18219] text-theme-900 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors">
                                 <i class="ph-fill ph-paper-plane-right text-base"></i> Send TV Drop Code (${job.dropOtp})
                             </a>
@@ -664,7 +678,7 @@
 
                         <!-- Technician Photo Proof & Payment Status -->
                         <div class="bg-white p-4 rounded-xl border border-theme-300/60">
-                            <p class="text-[11px] font-bold uppercase text-theme-700 mb-2">Technician Proof & Payment</p>
+                            <p class="text-[11px] font-bold uppercase text-theme-700 mb-2">Technician Proof &amp; Payment</p>
                             ${job.tvPhotoData
                                 ? `<div class="flex items-center gap-3">
                                     <img src="${job.tvPhotoData}" alt="TV Proof" onclick="window.open('${job.tvPhotoData}')" class="w-16 h-16 object-cover rounded-lg border border-theme-300 cursor-pointer">
@@ -822,17 +836,17 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                        <a href="https://wa.me/${formatCleanPhone(t.phone)}?text=${encodeURIComponent(shareCreds)}" target="_blank"
+                        <a href="${buildWhatsAppUrl(safeCleanPhone(t.phone), shareCreds)}" target="_blank" rel="noopener noreferrer"
                             class="bg-[#25D366] text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1" title="Send ID/Password on WhatsApp">
                             <i class="ph-fill ph-whatsapp-logo"></i> Send ID
                         </a>
-                        <button onclick="editTechnician('${t.id}')" class="bg-white border border-theme-300 hover:bg-theme-100 text-theme-900 text-xs font-bold px-3 py-2 rounded-xl">
+                        <button type="button" onclick="editTechnician('${t.id}')" class="bg-white border border-theme-300 hover:bg-theme-100 text-theme-900 text-xs font-bold px-3 py-2 rounded-xl">
                             Edit
                         </button>
-                        <button onclick="toggleTechActive('${t.id}')" class="bg-white border border-theme-300 hover:bg-theme-100 text-theme-900 text-xs font-bold px-3 py-2 rounded-xl">
+                        <button type="button" onclick="toggleTechActive('${t.id}')" class="bg-white border border-theme-300 hover:bg-theme-100 text-theme-900 text-xs font-bold px-3 py-2 rounded-xl">
                             ${isActive ? 'Block' : 'Activate'}
                         </button>
-                        <button onclick="deleteTechnician('${t.id}')" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-3 py-2 rounded-xl">
+                        <button type="button" onclick="deleteTechnician('${t.id}')" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-3 py-2 rounded-xl">
                             Delete
                         </button>
                     </div>
@@ -844,7 +858,7 @@
         function loadSettingsUI() {
             const s = getSettings();
             document.getElementById('setMerchantName').value = s.merchantName || 'NO.1 TV REPAIR IN NOIDA';
-            document.getElementById('setUpiId').value = s.upiId || '8743986712@ybl';
+            document.getElementById('setUpiId').value = s.upiId || '2323232323@ybl';
             const previewImg = document.getElementById('qrPreviewImg');
             if (s.qrImageData) {
                 previewImg.src = s.qrImageData;
@@ -897,132 +911,151 @@
 
         refreshAll();
     </script>
-    <div id="admin-push-bar" style="position:fixed;bottom:16px;right:16px;z-index:99999;display:flex;align-items:center;gap:10px;background:#0f172a;color:#f8fafc;padding:10px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.35);font-family:system-ui,sans-serif;font-size:13px;">
-  <span id="admin-push-status" style="color:#cbd5e1;">Push: Checking...</span>
-  <button id="admin-push-toggle" type="button" onclick="toggleAdminPush()" style="padding:8px 14px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:#16a34a;color:#fff;">
-    Turn ON
-  </button>
-</div>
 
-<script>
-const ADMIN_ONESIGNAL_APP_ID = "614c1403-39a8-47ea-994c-e5a1d272ffee";
-let adminPushBusy = false;
+    <!-- Compact Floating Push Bar (Starts Minimized on Mobile to Prevent Button Overlap) -->
+    <div id="admin-push-bar" style="position:fixed;bottom:12px;right:12px;z-index:99999;display:flex;align-items:center;gap:8px;background:#0f172a;color:#f8fafc;padding:8px 12px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.35);font-family:system-ui,sans-serif;font-size:12px;max-width:calc(100vw - 24px);">
+        <button id="admin-push-collapse" type="button" onclick="togglePushBarCollapse()" title="Minimize / Expand Push Bar"
+            style="background:#1e293b;color:#e2e8f0;border:none;border-radius:6px;padding:4px 8px;font-weight:700;cursor:pointer;">
+            Push +
+        </button>
+        <div id="admin-push-expanded" style="display:none;align-items:center;gap:8px;">
+            <span id="admin-push-status" style="color:#cbd5e1;white-space:nowrap;">Push: Checking...</span>
+            <button id="admin-push-toggle" type="button" onclick="toggleAdminPush()"
+                style="padding:6px 12px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:#16a34a;color:#fff;white-space:nowrap;">
+                Turn ON
+            </button>
+        </div>
+    </div>
 
-function setAdminPushUI(state, subId) {
-  const statusEl = document.getElementById("admin-push-status");
-  const btnEl = document.getElementById("admin-push-toggle");
-  if (!statusEl || !btnEl) return;
+    <script>
+        const ADMIN_ONESIGNAL_APP_ID = "614c1403-39a8-47ea-994c-e5a1d272ffee";
+        let adminPushBusy = false;
+        let pushBarExpanded = false;
 
-  if (state === "on") {
-    statusEl.textContent = "ON (admin)" + (subId ? " · " + subId.slice(0, 8) + "..." : "");
-    statusEl.style.color = "#4ade80";
-    btnEl.textContent = "Turn OFF";
-    btnEl.style.background = "#dc2626";
-  } else if (state === "blocked") {
-    statusEl.textContent = "Blocked in Chrome";
-    statusEl.style.color = "#f87171";
-    btnEl.textContent = "Fix Chrome";
-    btnEl.style.background = "#d97706";
-  } else {
-    statusEl.textContent = "OFF / Unsubscribed";
-    statusEl.style.color = "#fbbf24";
-    btnEl.textContent = "Turn ON";
-    btnEl.style.background = "#16a34a";
-  }
-}
-
-async function withAdminOneSignal(fn) {
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("OneSignal SDK timeout")), 8000);
-    window.OneSignalDeferred.push(async function (OneSignal) {
-      try {
-        if (!window.__no1tvOsInitDone) {
-          await OneSignal.init({ appId: ADMIN_ONESIGNAL_APP_ID });
-          window.__no1tvOsInitDone = true;
+        function togglePushBarCollapse(forceExpand) {
+            pushBarExpanded = typeof forceExpand === 'boolean' ? forceExpand : !pushBarExpanded;
+            const expandedEl = document.getElementById("admin-push-expanded");
+            const collapseBtn = document.getElementById("admin-push-collapse");
+            if (!expandedEl || !collapseBtn) return;
+            expandedEl.style.display = pushBarExpanded ? "flex" : "none";
+            collapseBtn.textContent = pushBarExpanded ? "—" : "Push +";
         }
-        const res = await fn(OneSignal);
-        clearTimeout(timer);
-        resolve(res);
-      } catch (e) {
-        clearTimeout(timer);
-        reject(e);
-      }
-    });
-  });
-}
 
-async function refreshAdminPushUI() {
-  if (!("Notification" in window)) {
-    setAdminPushUI("blocked");
-    return;
-  }
-  if (Notification.permission === "denied") {
-    setAdminPushUI("blocked");
-    return;
-  }
-  try {
-    await withAdminOneSignal(async (OneSignal) => {
-      const optedIn = Boolean(OneSignal.User?.PushSubscription?.optedIn);
-      const subId = OneSignal.User?.PushSubscription?.id || "";
-      setAdminPushUI(optedIn && subId ? "on" : "off", subId);
-    });
-  } catch (_) {
-    setAdminPushUI("off", "");
-  }
-}
+        function setAdminPushUI(state, subId) {
+            const statusEl = document.getElementById("admin-push-status");
+            const btnEl = document.getElementById("admin-push-toggle");
+            if (!statusEl || !btnEl) return;
 
-async function toggleAdminPush() {
-  if (adminPushBusy) return;
-  adminPushBusy = true;
-  const btnEl = document.getElementById("admin-push-toggle");
-  const prevText = btnEl.textContent;
-  btnEl.textContent = "Working...";
+            if (state === "on") {
+                statusEl.textContent = "ON (admin)" + (subId ? " · " + subId.slice(0, 8) + "..." : "");
+                statusEl.style.color = "#4ade80";
+                btnEl.textContent = "Turn OFF";
+                btnEl.style.background = "#dc2626";
+            } else if (state === "blocked") {
+                statusEl.textContent = "Blocked in Chrome";
+                statusEl.style.color = "#f87171";
+                btnEl.textContent = "Fix Chrome";
+                btnEl.style.background = "#d97706";
+            } else {
+                statusEl.textContent = "OFF / Unsubscribed";
+                statusEl.style.color = "#fbbf24";
+                btnEl.textContent = "Turn ON";
+                btnEl.style.background = "#16a34a";
+            }
+        }
 
-  try {
-    if (Notification.permission === "denied") {
-      alert("Chrome mein Notifications Block hain. Address bar ke lock/tune icon -> Permissions -> Notifications -> Allow karein, phir reload karein.");
-      setAdminPushUI("blocked");
-      return;
-    }
+        async function withAdminOneSignal(fn) {
+            window.OneSignalDeferred = window.OneSignalDeferred || [];
+            return new Promise((resolve, reject) => {
+                const timer = setTimeout(() => reject(new Error("OneSignal SDK timeout")), 8000);
+                window.OneSignalDeferred.push(async function (OneSignal) {
+                    try {
+                        if (!window.__no1tvOsInitDone) {
+                            await OneSignal.init({ appId: ADMIN_ONESIGNAL_APP_ID });
+                            window.__no1tvOsInitDone = true;
+                        }
+                        const res = await fn(OneSignal);
+                        clearTimeout(timer);
+                        resolve(res);
+                    } catch (e) {
+                        clearTimeout(timer);
+                        reject(e);
+                    }
+                });
+            });
+        }
 
-    await withAdminOneSignal(async (OneSignal) => {
-      const currentlyOptedIn = Boolean(OneSignal.User?.PushSubscription?.optedIn);
+        async function refreshAdminPushUI() {
+            if (!("Notification" in window)) {
+                setAdminPushUI("blocked");
+                return;
+            }
+            if (Notification.permission === "denied") {
+                setAdminPushUI("blocked");
+                return;
+            }
+            try {
+                await withAdminOneSignal(async (OneSignal) => {
+                    const optedIn = Boolean(OneSignal.User?.PushSubscription?.optedIn);
+                    const subId = OneSignal.User?.PushSubscription?.id || "";
+                    setAdminPushUI(optedIn && subId ? "on" : "off", subId);
+                });
+            } catch (_) {
+                setAdminPushUI("off", "");
+            }
+        }
 
-      if (currentlyOptedIn) {
-        await OneSignal.User.PushSubscription.optOut();
-        setAdminPushUI("off", "");
-        return;
-      }
+        async function toggleAdminPush() {
+            if (adminPushBusy) return;
+            adminPushBusy = true;
+            const btnEl = document.getElementById("admin-push-toggle");
+            const prevText = btnEl.textContent;
+            btnEl.textContent = "Working...";
 
-      if (!OneSignal.Notifications.permission) {
-        await OneSignal.Notifications.requestPermission();
-      }
-      await OneSignal.User.PushSubscription.optIn();
-      await OneSignal.login("admin");
+            try {
+                if (Notification.permission === "denied") {
+                    alert("Chrome mein Notifications Block hain. Address bar ke lock/tune icon -> Permissions -> Notifications -> Allow karein, phir reload karein.");
+                    setAdminPushUI("blocked");
+                    return;
+                }
 
-      await new Promise((r) => setTimeout(r, 1500));
-      const optedIn = Boolean(OneSignal.User?.PushSubscription?.optedIn);
-      const subId = OneSignal.User?.PushSubscription?.id || "";
+                await withAdminOneSignal(async (OneSignal) => {
+                    const currentlyOptedIn = Boolean(OneSignal.User?.PushSubscription?.optedIn);
 
-      if (!optedIn || !subId) {
-        throw new Error("Subscription ID create nahi hui. Hard refresh karke dobara Turn ON dabayein.");
-      }
-      setAdminPushUI("on", subId);
-      alert("Alerts ON ho gaye!\nExternal ID: admin\nSub ID: " + subId);
-    });
-  } catch (err) {
-    alert("Push toggle error: " + (err?.message || err));
-    await refreshAdminPushUI();
-  } finally {
-    adminPushBusy = false;
-    if (btnEl.textContent === "Working...") btnEl.textContent = prevText;
-  }
-}
+                    if (currentlyOptedIn) {
+                        await OneSignal.User.PushSubscription.optOut();
+                        setAdminPushUI("off", "");
+                        return;
+                    }
 
-window.addEventListener("load", () => {
-  setTimeout(refreshAdminPushUI, 1200);
-});
-</script>
+                    if (!OneSignal.Notifications.permission) {
+                        await OneSignal.Notifications.requestPermission();
+                    }
+                    await OneSignal.User.PushSubscription.optIn();
+                    await OneSignal.login("admin");
+
+                    await new Promise((r) => setTimeout(r, 1500));
+                    const optedIn = Boolean(OneSignal.User?.PushSubscription?.optedIn);
+                    const subId = OneSignal.User?.PushSubscription?.id || "";
+
+                    if (!optedIn || !subId) {
+                        throw new Error("Subscription ID create nahi hui. Hard refresh karke dobara Turn ON dabayein.");
+                    }
+                    setAdminPushUI("on", subId);
+                    alert("Alerts ON ho gaye!\nExternal ID: admin\nSub ID: " + subId);
+                });
+            } catch (err) {
+                alert("Push toggle error: " + (err?.message || err));
+                await refreshAdminPushUI();
+            } finally {
+                adminPushBusy = false;
+                if (btnEl.textContent === "Working...") btnEl.textContent = prevText;
+            }
+        }
+
+        window.addEventListener("load", () => {
+            setTimeout(refreshAdminPushUI, 1200);
+        });
+    </script>
 </body>
 </html>
