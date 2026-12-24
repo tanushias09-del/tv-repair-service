@@ -46,7 +46,7 @@
                     <span id="techWelcomeName" class="text-xs text-theme-accent font-semibold block truncate">Welcome</span>
                 </div>
             </div>
-            <button onclick="logoutStaff()" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="logoutStaff()" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5 shrink-0">
                 <i class="ph-bold ph-sign-out"></i> Logout
             </button>
         </div>
@@ -58,7 +58,7 @@
                 <h1 class="text-lg sm:text-xl font-extrabold text-theme-900">Assigned TV Repair Jobs</h1>
                 <p class="text-xs text-theme-800">1. Verify Visit OTP and click live TV photo on arrival. 2. Verify Drop OTP on delivery to complete payment.</p>
             </div>
-            <button onclick="renderTechJobs()" class="bg-theme-100 hover:bg-theme-300/50 text-theme-900 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+            <button type="button" onclick="syncAndRenderTechJobs(true)" class="bg-theme-100 hover:bg-theme-300/50 text-theme-900 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
                 <i class="ph-bold ph-arrows-clockwise"></i> Refresh
             </button>
         </div>
@@ -74,7 +74,7 @@
                     <span class="text-[11px] text-theme-accent font-bold uppercase">Drop OTP Verified</span>
                     <h3 class="text-lg font-extrabold">Collect Customer Payment</h3>
                 </div>
-                <button onclick="closePaymentModal()" class="text-theme-300 hover:text-white p-1">
+                <button type="button" onclick="closePaymentModal()" class="text-theme-300 hover:text-white p-1">
                     <i class="ph-bold ph-x text-xl"></i>
                 </button>
             </div>
@@ -133,42 +133,39 @@
 
         let activePaymentJobId = null;
         let selectedPaymentMode = 'ONLINE';
+        let lastJobsSignature = '';
+        let isSyncInFlight = false;
         const pendingJobPhotos = {};
+
+        function normalizeTechId(val) {
+            return String(val || '').trim().toLowerCase();
+        }
+
+        function getMyJobs(session) {
+            const targetId = normalizeTechId(session && (session.techId || session.id || session.username));
+            const allJobs = typeof getJobs === 'function' ? getJobs() : [];
+            if (!targetId) return [];
+            return allJobs.filter(j => normalizeTechId(j.techId) === targetId);
+        }
+
+        function buildJobsSignature(jobs) {
+            return JSON.stringify(
+                jobs.map(j => [j.id, j.status, j.amount, j.visitOtp, j.dropOtp, j.paymentMethod])
+            );
+        }
 
         function renderTechJobs() {
             const activeSession = requireRole('technician');
             if (!activeSession) return;
 
             const container = document.getElementById('techJobsContainer');
-            const allJobs = getJobs();
-            const myJobs = allJobs.filter(j => j.techId === activeSession.techId);
+            const myJobs = getMyJobs(activeSession);
+            lastJobsSignature = buildJobsSignature(myJobs);
 
             if (!myJobs.length) {
                 container.innerHTML = `<div class="bg-white p-10 rounded-3xl border border-theme-300/60 text-center text-sm text-theme-800">No jobs assigned yet. Assigned tickets will appear here.</div>`;
                 return;
             }
-            let lastKnownJobIds = JSON.stringify(getJobs().map(j => j.id + ':' + j.status));
-
-function playJobBeep() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.value = 880;
-    osc.connect(ctx.destination);
-    osc.start();
-    setTimeout(() => { osc.stop(); ctx.close(); }, 350);
-  } catch (_) {}
-}
-
-setInterval(() => {
-  const current = JSON.stringify(getJobs().map(j => j.id + ':' + j.status));
-  if (current !== lastKnownJobIds) {
-    lastKnownJobIds = current;
-    safeAutoRefresh();
-    playJobBeep();
-  }
-}, 8000);
 
             container.innerHTML = myJobs.map(job => {
                 if (job.status === 'ASSIGNED') {
@@ -203,7 +200,6 @@ setInterval(() => {
                             <div>
                                 <label class="block text-xs font-bold uppercase text-theme-900 mb-2">2. TV Photo (Click Live Camera or Select from Gallery) *</label>
 
-                                <!-- Hidden Camera & Gallery Inputs -->
                                 <input type="file" id="tvCameraInput_${job.id}" accept="image/*" capture="environment" class="hidden"
                                     onchange="handlePhotoPicked('${job.id}', this)">
                                 <input type="file" id="tvGalleryInput_${job.id}" accept="image/*" class="hidden"
@@ -443,50 +439,45 @@ setInterval(() => {
             renderTechJobs();
         }
 
-        window.addEventListener('no1tv:tech-job-assigned', safeAutoRefresh);
-        window.addEventListener('no1tv:cloud-updated', safeAutoRefresh);
+        async function syncAndRenderTechJobs(forceRender = false) {
+            if (isSyncInFlight) return;
+            isSyncInFlight = true;
+            try {
+                const session = requireRole('technician');
+                if (!session) return;
+
+                if (typeof syncJobsFromCloud === 'function') {
+                    await syncJobsFromCloud();
+                } else if (typeof pullCloudJobs === 'function') {
+                    await pullCloudJobs();
+                }
+
+                const myJobs = getMyJobs(session);
+                const nextSig = buildJobsSignature(myJobs);
+
+                if (forceRender) {
+                    renderTechJobs();
+                } else if (nextSig !== lastJobsSignature) {
+                    lastJobsSignature = nextSig;
+                    safeAutoRefresh();
+                }
+            } catch (_) {
+                if (forceRender) renderTechJobs();
+            } finally {
+                isSyncInFlight = false;
+            }
+        }
+
+        window.addEventListener('no1tv:tech-job-assigned', () => syncAndRenderTechJobs(false));
+        window.addEventListener('no1tv:cloud-updated', () => syncAndRenderTechJobs(false));
+        window.addEventListener('storage', () => syncAndRenderTechJobs(false));
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) syncAndRenderTechJobs(false);
+        });
 
         renderTechJobs();
+        syncAndRenderTechJobs(false);
+        setInterval(() => syncAndRenderTechJobs(false), 6000);
     </script>
-    <script>
-(function () {
-  const TECH_ONESIGNAL_APP_ID = "614c1403-39a8-47ea-994c-e5a1d272ffee";
-
-  function resolveTechExternalId() {
-    if (typeof techSession === "object" && techSession) {
-      const id = techSession.techId || techSession.id || techSession.username;
-      if (id) return String(id).trim();
-    }
-    if (typeof getSession === "function") {
-      const s = getSession();
-      const id = s && (s.techId || s.id || s.username);
-      if (id) return String(id).trim();
-    }
-    const stored =
-      localStorage.getItem("no1tv_tech_id") ||
-      sessionStorage.getItem("techId") ||
-      "";
-    return stored.trim();
-  }
-
-      try {
-        if (!OneSignal.Notifications.permission) {
-          await OneSignal.Notifications.requestPermission();
-        }
-        if (OneSignal.User && OneSignal.User.PushSubscription && !OneSignal.User.PushSubscription.optedIn) {
-          await OneSignal.User.PushSubscription.optIn();
-        }
-        await OneSignal.login(extId);
-      } catch (err) {
-        console.warn("Tech auto-push login skipped:", err);
-      }
-    });
-  }
-
-  window.addEventListener("load", () => {
-    setTimeout(autoRegisterTechnicianPush, 1200);
-  });
-})();
-</script>
 </body>
 </html>
