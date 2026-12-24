@@ -430,5 +430,59 @@
 
         renderTechJobs();
     </script>
+    <script>
+(function () {
+  const TECH_ONESIGNAL_APP_ID = "614c1403-39a8-47ea-994c-e5a1d272ffee";
+
+  function resolveTechExternalId() {
+    if (typeof getSession === "function") {
+      const s = getSession();
+      if (s && s.techId) return String(s.techId);
+      if (s && s.id) return String(s.id);
+    }
+    const stored =
+      localStorage.getItem("no1tv_tech_id") ||
+      sessionStorage.getItem("techId") ||
+      "";
+    return stored.trim();
+  }
+
+  async function autoRegisterTechnicianPush() {
+    if (!("Notification" in window)) return;
+    if (Notification.permission === "denied") return;
+
+    const extId = resolveTechExternalId();
+    if (!extId) return;
+
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async function (OneSignal) {
+      try {
+        if (!window.__no1tvOsInitDone) {
+          await OneSignal.init({ appId: TECH_ONESIGNAL_APP_ID });
+          window.__no1tvOsInitDone = true;
+        }
+
+        if (!OneSignal.Notifications.permission) {
+          await OneSignal.Notifications.requestPermission();
+        }
+
+        if (OneSignal.User && OneSignal.User.PushSubscription) {
+          if (!OneSignal.User.PushSubscription.optedIn) {
+            await OneSignal.User.PushSubscription.optIn();
+          }
+        }
+
+        await OneSignal.login(extId);
+      } catch (err) {
+        console.warn("Tech auto-push skipped:", err);
+      }
+    });
+  }
+
+  window.addEventListener("load", () => {
+    setTimeout(autoRegisterTechnicianPush, 1200);
+  });
+})();
+</script>
 </body>
 </html>
