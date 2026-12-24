@@ -1,9 +1,8 @@
-// NO.1 TV REPAIR IN NOIDA - Cloud-Synced Portal Store, Device-Bound Auth & OneSignal Lock-Screen Push
+// NO.1 TV REPAIR IN NOIDA - Cloud-Synced Portal Store, Device-Bound Auth
 const SUPABASE_URL = 'https://yvrirdnffoqjnbjmheha.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl2cmlyZG5mZm9xam5iam1oZWhhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzc1NzcsImV4cCI6MjExMzYxMzU3N30.h0zYWUp4y3GJTRo-iWYBLAQUj4SVzk3Vs-IsbBwArvY';
 
 const ONESIGNAL_APP_ID = '614c1403-39a8-47ea-994c-e5a1d272ffee';
-const ONESIGNAL_API_KEY = 'os_v2_app_mfgbiazzvbd6vgkm4wq5e4x75zpgtj423zle625ot4ilm24dlvpxprvfo5gp3g6kjdsi3zscpo7pqx6jteceaiz64tgudmve24353ri';
 
 const STORE_KEYS = {
     ADMIN_HASH: 'no1tv_admin_pass_hash_v2',
@@ -27,6 +26,10 @@ const SYNCED_KEYS = [
 const DEVICE_KEY = 'no1tv_device_id_v1';
 const DEFAULT_ADMIN_HASH = '04609c0c7b146cba2c788b6606e8c9ae6e15bbb5092eda048684b541dee2b362';
 
+function isTechnicianPage() {
+    return window.location.pathname.toLowerCase().endsWith('technician.html');
+}
+
 async function sha256(text) {
     const msgBuffer = new TextEncoder().encode(text);
     const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
@@ -43,51 +46,25 @@ function getDeviceId() {
     return id;
 }
 
-// --- OneSignal Web Push (Lock-Screen Notifications) ---
+// --- OneSignal Web Push (Admin/Portal Only; Disabled on technician.html) ---
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 
 function initOneSignalPush() {
+    if (isTechnicianPage()) return;
     const session = getSession();
-    if (!session) return;
+    if (!session || session.role !== 'admin') return;
 
     window.OneSignalDeferred.push(async function (OneSignal) {
         try {
-            await OneSignal.init({
-                appId: ONESIGNAL_APP_ID,
-            });
-            const externalId = session.role === 'admin' ? 'admin' : String(session.techId);
-            await OneSignal.login(externalId);
-
-            if (OneSignal.Notifications && !OneSignal.Notifications.permission) {
+            await OneSignal.init({ appId: ONESIGNAL_APP_ID });
+            await OneSignal.login('admin');
+            if (OneSignal.Notifications && !OneSignal.Notifications.permission && OneSignal.Slidedown) {
                 OneSignal.Slidedown.promptPush();
             }
         } catch (err) {
             console.warn('OneSignal init skipped:', err);
         }
     });
-}
-
-async function sendPushNotification(targetIds, title, message, url = 'https://no1tvrepairservice.site/staff-login.html') {
-    if (!Array.isArray(targetIds) || !targetIds.length) return;
-    try {
-        await fetch('https://api.onesignal.com/notifications', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Key ${ONESIGNAL_API_KEY}`
-            },
-            body: JSON.stringify({
-                app_id: ONESIGNAL_APP_ID,
-                include_aliases: { external_id: targetIds },
-                target_channel: 'push',
-                headings: { en: title },
-                contents: { en: message },
-                url: url
-            })
-        });
-    } catch (err) {
-        console.warn('Push notification failed:', err);
-    }
 }
 
 // --- Photo Compression Helper ---
@@ -119,8 +96,9 @@ function compressImageFile(file, maxWidth = 800, quality = 0.6) {
     });
 }
 
-// --- Built-in Notification Sound ---
+// --- Built-in Notification Sound (Admin Only) ---
 function playLeadAlertSound() {
+    if (isTechnicianPage()) return;
     try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -192,6 +170,7 @@ function showAlertPopup({ badge, borderColor, badgeBg, title, subtitle, details,
 
 // --- Supabase Insta Leads Sync (Alert ONLY for Admin) ---
 async function pullInstaLeads() {
+    if (isTechnicianPage()) return false;
     try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/insta_leads?select=*&order=id.desc&limit=100`, {
             method: 'GET',
@@ -337,19 +316,19 @@ function checkJobUpdatesForAdmin(session) {
     }
 }
 
-// --- Check Newly Assigned Jobs for Logged-in Technician ---
+// --- Silent Job Change Detection for Logged-in Technician ---
 function checkNewAssignedJobsForTech(session) {
     if (!session || session.role !== 'technician') return;
-    const allJobs = getJobs();
-    const myJobs = allJobs.filter(j =>
-        j.techId === session.techId ||
-        j.technicianId === session.techId ||
-        j.assignedTechId === session.techId
-    );
+    const targetId = String(session.techId || '').trim().toLowerCase();
+    const myJobs = getJobs().filter(j => {
+        const jobTech = String(j.techId || j.technicianId || j.assignedTechId || '').trim().toLowerCase();
+        return targetId && jobTech === targetId;
+    });
 
     const seenRaw = localStorage.getItem(STORE_KEYS.SEEN_TECH_JOBS);
+    const currentIds = myJobs.map(j => j.id);
     if (!seenRaw) {
-        localStorage.setItem(STORE_KEYS.SEEN_TECH_JOBS, JSON.stringify(myJobs.map(j => j.id)));
+        localStorage.setItem(STORE_KEYS.SEEN_TECH_JOBS, JSON.stringify(currentIds));
         return;
     }
 
@@ -357,22 +336,10 @@ function checkNewAssignedJobsForTech(session) {
     try { seenIds = JSON.parse(seenRaw) || []; } catch (e) { seenIds = []; }
 
     const newJobs = myJobs.filter(j => !seenIds.includes(j.id));
+    localStorage.setItem(STORE_KEYS.SEEN_TECH_JOBS, JSON.stringify(currentIds));
+
     if (newJobs.length > 0) {
-        const latestJob = newJobs[newJobs.length - 1];
-        localStorage.setItem(STORE_KEYS.SEEN_TECH_JOBS, JSON.stringify(myJobs.map(j => j.id)));
-
-        playLeadAlertSound();
-        showAlertPopup({
-            badge: 'NEW JOB ASSIGNED',
-            borderColor: '#38bdf8',
-            badgeBg: '#38bdf8',
-            title: latestJob.customerName || latestJob.customer_name || 'New Complaint',
-            subtitle: `<strong>${latestJob.tvBrand || latestJob.tv_brand || 'TV'}</strong> &bull; ${latestJob.area || latestJob.address || 'Noida'}`,
-            details: `Issue: ${latestJob.issue || latestJob.problem || latestJob.tv_problem || 'Check dashboard'}`,
-            phone: latestJob.customerPhone || latestJob.phone || ''
-        });
-
-        window.dispatchEvent(new CustomEvent('no1tv:tech-job-assigned', { detail: latestJob }));
+        window.dispatchEvent(new CustomEvent('no1tv:tech-job-assigned', { detail: newJobs[newJobs.length - 1] }));
     }
 }
 
@@ -452,6 +419,10 @@ async function pullAllFromCloud() {
     }
 }
 
+async function syncJobsFromCloud() {
+    return await pullAllFromCloud();
+}
+
 function initStore() {
     getDeviceId();
     localStorage.removeItem('no1tv_admin_pass_hash_v1');
@@ -480,7 +451,9 @@ function initStore() {
     pullAllFromCloud();
     pullInstaLeads();
     setInterval(pullAllFromCloud, 5000);
-    setInterval(pullInstaLeads, 5000);
+    if (!isTechnicianPage()) {
+        setInterval(pullInstaLeads, 5000);
+    }
 }
 
 initStore();
@@ -499,41 +472,8 @@ function getJobs() {
 }
 
 function saveJobs(list) {
-    const prevJobs = getJobs();
-    const prevMap = {};
-    prevJobs.forEach(j => { prevMap[j.id] = j; });
-
     localStorage.setItem(STORE_KEYS.JOBS, JSON.stringify(list));
     pushKeyToCloud(STORE_KEYS.JOBS, list);
-
-    // Auto-trigger OneSignal Lock-Screen Push Notifications
-    for (const job of list) {
-        const old = prevMap[job.id];
-        if (!old && job.techId) {
-            sendPushNotification(
-                [String(job.techId)],
-                'New TV Repair Job Assigned!',
-                `${job.customerName} (${job.tvBrand}) - ${job.address}`,
-                'https://no1tvrepairservice.site/technician.html'
-            );
-        } else if (old && old.status !== job.status) {
-            if (job.status === 'VISITED_VERIFIED') {
-                sendPushNotification(
-                    ['admin'],
-                    'Pickup / Visit Verified!',
-                    `${job.techName} verified Visit OTP & uploaded TV photo for ${job.customerName}`,
-                    'https://no1tvrepairservice.site/admin.html'
-                );
-            } else if (job.status === 'COMPLETED') {
-                sendPushNotification(
-                    ['admin'],
-                    `Payment Received: ₹${job.amount || 0}`,
-                    `${job.customerName} (${job.paymentMethod || 'Paid'}) by ${job.techName}`,
-                    'https://no1tvrepairservice.site/admin.html'
-                );
-            }
-        }
-    }
 }
 
 function getSettings() {
