@@ -1,7 +1,7 @@
 (function () {
     const SITE_URL = "https://www.no1tvrepairservice.site";
     const BUSINESS_NAME = "NO.1 TV REPAIR IN NOIDA";
-    const PHONE = "+918700239344";
+    const PHONE = "+912323232323";
     const EMAIL = "no1tvrepairservice@gmail.com";
     const LOGO_URL = `${SITE_URL}/image-removebg-preview (2).png`;
 
@@ -14,11 +14,11 @@
     let dynamicTitle = document.title;
     let dynamicDesc =
         document.querySelector('meta[name="description"]')?.getAttribute("content") ||
-        "Independent LED, LCD, Smart & Android TV repair service in Ghaziabad, Noida & Delhi by NO.1 TV REPAIR IN NOIDA. Call +91 8700239344.";
+        "Independent LED, LCD, Smart & Android TV repair service in Ghaziabad, Noida & Delhi by NO.1 TV REPAIR IN NOIDA. Call +91 2323232323.";
 
     if (path === "city-brands.html" && city) {
         dynamicTitle = `${city} TV Repair Service — All Brands | ${BUSINESS_NAME}`;
-        dynamicDesc = `Independent doorstep TV repair in ${city} for Sony, Samsung, LG, Mi, OnePlus, TCL & Panasonic. Call +91 8700239344.`;
+        dynamicDesc = `Independent doorstep TV repair in ${city} for Sony, Samsung, LG, Mi, OnePlus, TCL & Panasonic. Call +91 2323232323.`;
     } else if (path === "locations.html" && city) {
         const brandLabel = brand ? `${brand} ` : "";
         dynamicTitle = `${brandLabel}TV Repair in ${city} — 1000+ Local Areas | ${BUSINESS_NAME}`;

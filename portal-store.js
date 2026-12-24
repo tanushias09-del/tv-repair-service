@@ -470,7 +470,7 @@ function initStore() {
     }
     if (!localStorage.getItem(STORE_KEYS.SETTINGS)) {
         localStorage.setItem(STORE_KEYS.SETTINGS, JSON.stringify({
-            upiId: '8700239344@ybl',
+            upiId: '2323232323@ybl',
             merchantName: 'NO.1 TV REPAIR IN NOIDA',
             qrImageData: ''
         }));
@@ -539,12 +539,12 @@ function saveJobs(list) {
 function getSettings() {
     try {
         return JSON.parse(localStorage.getItem(STORE_KEYS.SETTINGS)) || {
-            upiId: '8700239344@ybl',
+            upiId: '2323232323@ybl',
             merchantName: 'NO.1 TV REPAIR IN NOIDA',
             qrImageData: ''
         };
     } catch (e) {
-        return { upiId: '8700239344@ybl', merchantName: 'NO.1 TV REPAIR IN NOIDA', qrImageData: '' };
+        return { upiId: '2323232323@ybl', merchantName: 'NO.1 TV REPAIR IN NOIDA', qrImageData: '' };
     }
 }
 
