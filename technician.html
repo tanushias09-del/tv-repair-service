@@ -276,6 +276,10 @@
                         <h3 class="text-lg font-extrabold text-theme-900 mt-2">${job.customerName} (${job.id})</h3>
                         <p class="text-xs text-theme-800">${job.tvBrand} • <span class="text-emerald-700 font-bold">Amount Received: ₹${job.amount}</span></p>
                     </div>
+                    <a href="invoice.html?jobId=${encodeURIComponent(job.id)}"
+   class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+    <i class="ph-bold ph-receipt"></i> Invoice / WhatsApp
+</a>
                     <img src="${job.tvPhotoData}" alt="TV" class="w-14 h-14 rounded-xl object-cover border border-theme-300">
                 </div>`;
             }).join('');
