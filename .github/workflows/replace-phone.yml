@@ -21,13 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Replace in all text/code files
+        env:
+          OLD_PHONE: ${{ inputs.old_phone }}
+          NEW_PHONE: ${{ inputs.new_phone }}
         run: |
-          OLD="${{ github.event.inputs.old_phone }}"
-          NEW="${{ github.event.inputs.new_phone }}"
-          python3 - <<'PY'
-          import os
-          old = os.environ["OLD"]
-          new = os.environ["NEW"]
+          python3 - "$OLD_PHONE" "$NEW_PHONE" <<'PY'
+          import os, sys
+          old, new = sys.argv[1], sys.argv[2]
           exts = (".html", ".htm", ".js", ".json", ".css", ".txt", ".xml", ".svg", ".md")
           skip_dirs = {".git", ".github", "node_modules"}
           changed = 0
@@ -51,4 +51,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || (git commit -m "Update phone to ${{ github.event.inputs.new_phone }}" && git push)
+          git diff --cached --quiet || (git commit -m "Update phone to ${{ inputs.new_phone }}" && git push)
