@@ -271,13 +271,11 @@
 
             const file = input.files[0];
             try {
-                // Background mein apne aap optimize hokar attach ho jayegi
                 const optimized = await compressImageFile(file, 600, 0.65);
                 pendingJobPhotos[jobId] = optimized;
                 img.src = optimized;
                 wrap.classList.remove('hidden');
             } catch (err) {
-                // Fallback: agar compression fail ho toh seedha photo attach karein
                 const reader = new FileReader();
                 reader.onload = function (e) {
                     pendingJobPhotos[jobId] = e.target.result;
@@ -415,7 +413,6 @@
             renderTechJobs();
         }
 
-        // Safe auto-refresh: agar technician OTP type kar raha hai ya photo attach hai toh screen disturb nahi hogi
         function safeAutoRefresh() {
             const activeTag = document.activeElement ? document.activeElement.tagName : '';
             const hasPendingPhoto = Object.keys(pendingJobPhotos).length > 0;
@@ -435,10 +432,14 @@
   const TECH_ONESIGNAL_APP_ID = "614c1403-39a8-47ea-994c-e5a1d272ffee";
 
   function resolveTechExternalId() {
+    if (typeof techSession === "object" && techSession) {
+      const id = techSession.techId || techSession.id || techSession.username;
+      if (id) return String(id).trim();
+    }
     if (typeof getSession === "function") {
       const s = getSession();
-      if (s && s.techId) return String(s.techId);
-      if (s && s.id) return String(s.id);
+      const id = s && (s.techId || s.id || s.username);
+      if (id) return String(id).trim();
     }
     const stored =
       localStorage.getItem("no1tv_tech_id") ||
@@ -448,33 +449,38 @@
   }
 
   async function autoRegisterTechnicianPush() {
-    if (!("Notification" in window)) return;
-    if (Notification.permission === "denied") return;
+    if (!("Notification" in window) || Notification.permission === "denied") return;
 
     const extId = resolveTechExternalId();
     if (!extId) return;
 
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     window.OneSignalDeferred.push(async function (OneSignal) {
-      try {
-        if (!window.__no1tvOsInitDone) {
+      if (!window.__no1tvOsInitDone) {
+        try {
           await OneSignal.init({ appId: TECH_ONESIGNAL_APP_ID });
           window.__no1tvOsInitDone = true;
+        } catch (initErr) {
+          const msg = String(initErr && initErr.message ? initErr.message : initErr || "");
+          if (msg.toLowerCase().includes("already initialized")) {
+            window.__no1tvOsInitDone = true;
+          } else {
+            console.warn("Tech OneSignal init skipped:", initErr);
+            return;
+          }
         }
+      }
 
+      try {
         if (!OneSignal.Notifications.permission) {
           await OneSignal.Notifications.requestPermission();
         }
-
-        if (OneSignal.User && OneSignal.User.PushSubscription) {
-          if (!OneSignal.User.PushSubscription.optedIn) {
-            await OneSignal.User.PushSubscription.optIn();
-          }
+        if (OneSignal.User && OneSignal.User.PushSubscription && !OneSignal.User.PushSubscription.optedIn) {
+          await OneSignal.User.PushSubscription.optIn();
         }
-
         await OneSignal.login(extId);
       } catch (err) {
-        console.warn("Tech auto-push skipped:", err);
+        console.warn("Tech auto-push login skipped:", err);
       }
     });
   }
