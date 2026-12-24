@@ -148,6 +148,28 @@
                 container.innerHTML = `<div class="bg-white p-10 rounded-3xl border border-theme-300/60 text-center text-sm text-theme-800">No jobs assigned yet. Assigned tickets will appear here.</div>`;
                 return;
             }
+            let lastKnownJobIds = JSON.stringify(getJobs().map(j => j.id + ':' + j.status));
+
+function playJobBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+    osc.connect(ctx.destination);
+    osc.start();
+    setTimeout(() => { osc.stop(); ctx.close(); }, 350);
+  } catch (_) {}
+}
+
+setInterval(() => {
+  const current = JSON.stringify(getJobs().map(j => j.id + ':' + j.status));
+  if (current !== lastKnownJobIds) {
+    lastKnownJobIds = current;
+    safeAutoRefresh();
+    playJobBeep();
+  }
+}, 8000);
 
             container.innerHTML = myJobs.map(job => {
                 if (job.status === 'ASSIGNED') {
