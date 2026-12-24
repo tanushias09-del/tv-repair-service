@@ -1,4 +1,4 @@
-// NO.1 TV REPAIR IN NOIDA - Cloud-Synced Portal Store, Device-Bound Auth & Live Lead Alerts
+// NO.1 TV REPAIR IN NOIDA - Cloud-Synced Portal Store, Device-Bound Auth & Role-Based Alerts
 const SUPABASE_URL = 'https://yvrirdnffoqjnbjmheha.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl2cmlyZG5mZm9xam5iam1oZWhhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzc1NzcsImV4cCI6MjExMzYxMzU3N30.h0zYWUp4y3GJTRo-iWYBLAQUj4SVzk3Vs-IsbBwArvY';
 
@@ -9,7 +9,8 @@ const STORE_KEYS = {
     JOBS: 'no1tv_jobs_v1',
     SETTINGS: 'no1tv_settings_v1',
     INSTA_LEADS: 'no1tv_insta_leads_v1',
-    LAST_LEAD_ID: 'no1tv_last_seen_lead_id_v1'
+    LAST_LEAD_ID: 'no1tv_last_seen_lead_id_v1',
+    SEEN_TECH_JOBS: 'no1tv_seen_tech_jobs_v1'
 };
 
 const SYNCED_KEYS = [
@@ -20,8 +21,6 @@ const SYNCED_KEYS = [
 ];
 
 const DEVICE_KEY = 'no1tv_device_id_v1';
-
-// Permanent Admin Password (SHA-256 hash)
 const DEFAULT_ADMIN_HASH = '04609c0c7b146cba2c788b6606e8c9ae6e15bbb5092eda048684b541dee2b362';
 
 async function sha256(text) {
@@ -40,7 +39,36 @@ function getDeviceId() {
     return id;
 }
 
-// --- Built-in Notification Sound (Web Audio API) ---
+// --- Photo Compression Helper (Fixes blank camera uploads) ---
+function compressImageFile(file, maxWidth = 800, quality = 0.6) {
+    return new Promise((resolve, reject) => {
+        if (!file) return reject(new Error('No file selected'));
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('File read failed'));
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image'));
+            img.onload = () => {
+                let width = img.width;
+                let height = img.height;
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+// --- Built-in Notification Sound ---
 function playLeadAlertSound() {
     try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -65,10 +93,9 @@ function playLeadAlertSound() {
     }
 }
 
-// --- Live Floating Lead Alert Banner (Admin & Technician) ---
-function showLeadAlertPopup(lead) {
+// --- Floating Alert Popup (Admin New Lead / Technician Assigned Job) ---
+function showAlertPopup({ badge, borderColor, badgeBg, title, subtitle, details, phone }) {
     if (!document.body) return;
-
     const existing = document.getElementById('no1tv-lead-alert-toast');
     if (existing) existing.remove();
 
@@ -83,35 +110,27 @@ function showLeadAlertPopup(lead) {
         max-width: calc(100vw - 32px);
         background: #0f172a;
         color: #f8fafc;
-        border: 2px solid #22c55e;
+        border: 2px solid ${borderColor};
         border-radius: 12px;
         padding: 14px 16px;
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
         font-family: system-ui, -apple-system, sans-serif;
     `;
 
-    const cleanPhone = formatCleanPhone(lead.phone);
+    const cleanPhone = formatCleanPhone(phone);
     toast.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="background:#22c55e; color:#052e16; font-weight:700; font-size:12px; padding:3px 8px; border-radius:999px;">
-                NEW LEAD ALERT
+            <span style="background:${badgeBg}; color:#052e16; font-weight:700; font-size:12px; padding:3px 8px; border-radius:999px;">
+                ${badge}
             </span>
             <button id="no1tv-close-alert" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer; line-height:1;">&times;</button>
         </div>
-        <div style="font-size:15px; font-weight:700; margin-bottom:4px;">${lead.customer_name || 'New Customer'}</div>
-        <div style="font-size:13px; color:#cbd5e1; margin-bottom:4px;">
-            <strong>${lead.tv_brand || 'TV'}</strong> &bull; ${lead.tv_service || 'Repair'}
-        </div>
-        <div style="font-size:12px; color:#94a3b8; margin-bottom:10px;">
-            Problem: ${lead.tv_problem || 'Not specified'}
-        </div>
+        <div style="font-size:15px; font-weight:700; margin-bottom:4px;">${title}</div>
+        <div style="font-size:13px; color:#cbd5e1; margin-bottom:4px;">${subtitle}</div>
+        <div style="font-size:12px; color:#94a3b8; margin-bottom:10px;">${details}</div>
         <div style="display:flex; gap:8px;">
-            <a href="tel:+${cleanPhone}" style="flex:1; text-align:center; background:#2563eb; color:#fff; text-decoration:none; padding:7px 10px; border-radius:8px; font-size:13px; font-weight:600;">
-                Call ${lead.phone || ''}
-            </a>
-            <button id="no1tv-dismiss-alert" style="background:#334155; color:#f8fafc; border:none; padding:7px 12px; border-radius:8px; font-size:13px; cursor:pointer;">
-                OK
-            </button>
+            ${phone ? `<a href="tel:+${cleanPhone}" style="flex:1; text-align:center; background:#2563eb; color:#fff; text-decoration:none; padding:7px 10px; border-radius:8px; font-size:13px; font-weight:600;">Call ${phone}</a>` : ''}
+            <button id="no1tv-dismiss-alert" style="background:#334155; color:#f8fafc; border:none; padding:7px 12px; border-radius:8px; font-size:13px; cursor:pointer;">OK</button>
         </div>
     `;
 
@@ -120,7 +139,7 @@ function showLeadAlertPopup(lead) {
     document.getElementById('no1tv-dismiss-alert').onclick = () => toast.remove();
 }
 
-// --- Supabase Insta Leads Sync ---
+// --- Supabase Insta Leads Sync (Alert ONLY for Admin) ---
 async function pullInstaLeads() {
     try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/insta_leads?select=*&order=id.desc&limit=100`, {
@@ -147,19 +166,25 @@ async function pullInstaLeads() {
             const lastSeenId = Number(localStorage.getItem(STORE_KEYS.LAST_LEAD_ID) || 0);
 
             if (!lastSeenId) {
-                // First load: baseline set karein taaki purani leads par alert na baje
                 localStorage.setItem(STORE_KEYS.LAST_LEAD_ID, String(latestLead.id));
             } else if (Number(latestLead.id) > lastSeenId) {
                 localStorage.setItem(STORE_KEYS.LAST_LEAD_ID, String(latestLead.id));
 
-                // Sirf logged-in Admin ya Technician ko alert dikhayein
+                // Sirf ADMIN ko nayi lead ka notification dikhayein
                 const session = getSession();
-                if (session && (session.role === 'admin' || session.role === 'technician')) {
+                if (session && session.role === 'admin') {
                     playLeadAlertSound();
-                    showLeadAlertPopup(latestLead);
+                    showAlertPopup({
+                        badge: 'NEW LEAD ALERT',
+                        borderColor: '#22c55e',
+                        badgeBg: '#22c55e',
+                        title: latestLead.customer_name || 'New Customer',
+                        subtitle: `<strong>${latestLead.tv_brand || 'TV'}</strong> &bull; ${latestLead.tv_service || 'Repair'}`,
+                        details: `Problem: ${latestLead.tv_problem || 'Not specified'}`,
+                        phone: latestLead.phone || ''
+                    });
                 }
 
-                // Dashboard UI ko auto-refresh signal bhejein
                 window.dispatchEvent(new CustomEvent('no1tv:new-lead', { detail: latestLead }));
             }
         }
@@ -205,6 +230,46 @@ async function updateInstaLeadStatus(leadId, newStatus) {
     } catch (err) {
         console.warn('Lead status update failed:', err);
         return false;
+    }
+}
+
+// --- Check Newly Assigned Jobs for Logged-in Technician ---
+function checkNewAssignedJobsForTech(session) {
+    if (!session || session.role !== 'technician') return;
+    const allJobs = getJobs();
+    const myJobs = allJobs.filter(j =>
+        j.techId === session.techId ||
+        j.technicianId === session.techId ||
+        j.assignedTechId === session.techId
+    );
+
+    const seenRaw = localStorage.getItem(STORE_KEYS.SEEN_TECH_JOBS);
+    if (!seenRaw) {
+        // First load baseline
+        localStorage.setItem(STORE_KEYS.SEEN_TECH_JOBS, JSON.stringify(myJobs.map(j => j.id)));
+        return;
+    }
+
+    let seenIds = [];
+    try { seenIds = JSON.parse(seenRaw) || []; } catch (e) { seenIds = []; }
+
+    const newJobs = myJobs.filter(j => !seenIds.includes(j.id));
+    if (newJobs.length > 0) {
+        const latestJob = newJobs[newJobs.length - 1];
+        localStorage.setItem(STORE_KEYS.SEEN_TECH_JOBS, JSON.stringify(myJobs.map(j => j.id)));
+
+        playLeadAlertSound();
+        showAlertPopup({
+            badge: 'NEW JOB ASSIGNED',
+            borderColor: '#38bdf8',
+            badgeBg: '#38bdf8',
+            title: latestJob.customerName || latestJob.customer_name || 'New Complaint',
+            subtitle: `<strong>${latestJob.tvBrand || latestJob.tv_brand || 'TV'}</strong> &bull; ${latestJob.area || latestJob.address || 'Noida'}`,
+            details: `Issue: ${latestJob.problem || latestJob.tv_problem || 'Check dashboard'}`,
+            phone: latestJob.phone || latestJob.customerPhone || ''
+        });
+
+        window.dispatchEvent(new CustomEvent('no1tv:tech-job-assigned', { detail: latestJob }));
     }
 }
 
@@ -256,7 +321,7 @@ async function pullAllFromCloud() {
             }
         }
 
-        // Instant Technician Revocation Check
+        // Instant Technician Revocation & Assigned Job Alert Check
         const sessionRaw = localStorage.getItem(STORE_KEYS.SESSION);
         if (sessionRaw) {
             const session = JSON.parse(sessionRaw);
@@ -267,8 +332,13 @@ async function pullAllFromCloud() {
                     if (!window.location.pathname.endsWith('staff-login.html')) {
                         window.location.replace('staff-login.html');
                     }
+                } else {
+                    checkNewAssignedJobsForTech(session);
                 }
             }
+        }
+        if (changed) {
+            window.dispatchEvent(new CustomEvent('no1tv:cloud-updated'));
         }
         return changed;
     } catch (err) {
@@ -301,21 +371,16 @@ function initStore() {
         }));
     }
 
-    // Page load hote hi cloud aur insta_leads sync karo
     pullAllFromCloud();
     pullInstaLeads();
-    setInterval(pullAllFromCloud, 10000);
+    setInterval(pullAllFromCloud, 5000);
     setInterval(pullInstaLeads, 5000);
 }
 
 initStore();
 
 function getTechnicians() {
-    try {
-        return JSON.parse(localStorage.getItem(STORE_KEYS.TECHS)) || [];
-    } catch (e) {
-        return [];
-    }
+    try { return JSON.parse(localStorage.getItem(STORE_KEYS.TECHS)) || []; } catch (e) { return []; }
 }
 
 function saveTechnicians(list) {
@@ -324,11 +389,7 @@ function saveTechnicians(list) {
 }
 
 function getJobs() {
-    try {
-        return JSON.parse(localStorage.getItem(STORE_KEYS.JOBS)) || [];
-    } catch (e) {
-        return [];
-    }
+    try { return JSON.parse(localStorage.getItem(STORE_KEYS.JOBS)) || []; } catch (e) { return []; }
 }
 
 function saveJobs(list) {
@@ -369,10 +430,7 @@ async function loginAdmin(password) {
     const storedHash = localStorage.getItem(STORE_KEYS.ADMIN_HASH) || DEFAULT_ADMIN_HASH;
 
     if (hash === storedHash) {
-        setDeviceSession({
-            role: 'admin',
-            name: 'Super Admin'
-        });
+        setDeviceSession({ role: 'admin', name: 'Super Admin' });
         return true;
     }
     return false;
