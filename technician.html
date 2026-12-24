@@ -31,9 +31,8 @@
         }
     </script>
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="tech-manifest.json">
     <meta name="theme-color" content="#0A1A1A">
-    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body class="font-sans bg-[#F8F7F4] text-theme-900 min-h-screen flex flex-col">
 
@@ -469,29 +468,6 @@ setInterval(() => {
       "";
     return stored.trim();
   }
-
-  async function autoRegisterTechnicianPush() {
-    if (!("Notification" in window) || Notification.permission === "denied") return;
-
-    const extId = resolveTechExternalId();
-    if (!extId) return;
-
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    window.OneSignalDeferred.push(async function (OneSignal) {
-      if (!window.__no1tvOsInitDone) {
-        try {
-          await OneSignal.init({ appId: TECH_ONESIGNAL_APP_ID });
-          window.__no1tvOsInitDone = true;
-        } catch (initErr) {
-          const msg = String(initErr && initErr.message ? initErr.message : initErr || "");
-          if (msg.toLowerCase().includes("already initialized")) {
-            window.__no1tvOsInitDone = true;
-          } else {
-            console.warn("Tech OneSignal init skipped:", initErr);
-            return;
-          }
-        }
-      }
 
       try {
         if (!OneSignal.Notifications.permission) {
