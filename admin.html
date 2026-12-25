@@ -912,157 +912,40 @@
         refreshAll();
     </script>
 
-    <!-- Compact Floating Push Bar (Starts Minimized on Mobile to Prevent Button Overlap) -->
-    <div id="admin-push-bar" style="position:fixed;bottom:12px;right:12px;z-index:99999;display:flex;align-items:center;gap:8px;background:#0f172a;color:#f8fafc;padding:8px 12px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.35);font-family:system-ui,sans-serif;font-size:12px;max-width:calc(100vw - 24px);">
-        <button id="admin-push-collapse" type="button" onclick="togglePushBarCollapse()" title="Minimize / Expand Push Bar"
-            style="background:#1e293b;color:#e2e8f0;border:none;border-radius:6px;padding:4px 8px;font-weight:700;cursor:pointer;">
-            Push +
-        </button>
-        <div id="admin-push-expanded" style="display:none;align-items:center;gap:8px;">
-            <span id="admin-push-status" style="color:#cbd5e1;white-space:nowrap;">Push: Checking...</span>
-            <button id="admin-push-toggle" type="button" onclick="toggleAdminPush()"
-                style="padding:6px 12px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:#16a34a;color:#fff;white-space:nowrap;">
-                Turn ON
-            </button>
-        </div>
-    </div>
+ <script>
+const ADMIN_ONESIGNAL_APP_ID = "614c1403-39a8-47ea-994c-e5a1d272ffee";
 
-    <script>
-        const ADMIN_ONESIGNAL_APP_ID = "614c1403-39a8-47ea-994c-e5a1d272ffee";
-        let adminPushBusy = false;
-        let pushBarExpanded = false;
+async function syncAdminPushSilently() {
+    if (!("Notification" in window) || Notification.permission !== "granted") {
+        return;
+    }
 
-        function togglePushBarCollapse(forceExpand) {
-            pushBarExpanded = typeof forceExpand === 'boolean' ? forceExpand : !pushBarExpanded;
-            const expandedEl = document.getElementById("admin-push-expanded");
-            const collapseBtn = document.getElementById("admin-push-collapse");
-            if (!expandedEl || !collapseBtn) return;
-            expandedEl.style.display = pushBarExpanded ? "flex" : "none";
-            collapseBtn.textContent = pushBarExpanded ? "—" : "Push +";
-        }
-
-        function setAdminPushUI(state, subId) {
-            const statusEl = document.getElementById("admin-push-status");
-            const btnEl = document.getElementById("admin-push-toggle");
-            if (!statusEl || !btnEl) return;
-
-            if (state === "on") {
-                statusEl.textContent = "ON (admin)" + (subId ? " · " + subId.slice(0, 8) + "..." : "");
-                statusEl.style.color = "#4ade80";
-                btnEl.textContent = "Turn OFF";
-                btnEl.style.background = "#dc2626";
-            } else if (state === "blocked") {
-                statusEl.textContent = "Blocked in Chrome";
-                statusEl.style.color = "#f87171";
-                btnEl.textContent = "Fix Chrome";
-                btnEl.style.background = "#d97706";
-            } else {
-                statusEl.textContent = "OFF / Unsubscribed";
-                statusEl.style.color = "#fbbf24";
-                btnEl.textContent = "Turn ON";
-                btnEl.style.background = "#16a34a";
-            }
-        }
-
-    async function withAdminOneSignal(fn) {
     window.OneSignalDeferred = window.OneSignalDeferred || [];
-    return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error("OneSignal SDK timeout")), 8000);
-        window.OneSignalDeferred.push(async function (OneSignal) {
-            try {
-                if (!window.__no1tvOsInitDone) {
-                    try {
-                        await OneSignal.init({ appId: ADMIN_ONESIGNAL_APP_ID });
-                    } catch (initErr) {
-                        const msg = String(initErr?.message || initErr || "");
-                        if (!/already initialized/i.test(msg)) {
-                            throw initErr;
-                        }
-                    }
-                    window.__no1tvOsInitDone = true;
+    window.OneSignalDeferred.push(async function (OneSignal) {
+        try {
+            if (!window.__no1tvOsInitDone) {
+                try {
+                    await OneSignal.init({ appId: ADMIN_ONESIGNAL_APP_ID });
+                } catch (initErr) {
+                    const msg = String(initErr?.message || initErr || "");
+                    if (!/already initialized/i.test(msg)) return;
                 }
-                const res = await fn(OneSignal);
-                clearTimeout(timer);
-                resolve(res);
-            } catch (e) {
-                clearTimeout(timer);
-                reject(e);
+                window.__no1tvOsInitDone = true;
             }
-        });
+
+            if (OneSignal.User?.PushSubscription && !OneSignal.User.PushSubscription.optedIn) {
+                await OneSignal.User.PushSubscription.optIn();
+            }
+            if (typeof OneSignal.login === "function") {
+                await OneSignal.login("admin");
+            }
+        } catch (_) {}
     });
 }
 
-        async function refreshAdminPushUI() {
-            if (!("Notification" in window)) {
-                setAdminPushUI("blocked");
-                return;
-            }
-            if (Notification.permission === "denied") {
-                setAdminPushUI("blocked");
-                return;
-            }
-            try {
-                await withAdminOneSignal(async (OneSignal) => {
-                    const optedIn = Boolean(OneSignal.User?.PushSubscription?.optedIn);
-                    const subId = OneSignal.User?.PushSubscription?.id || "";
-                    setAdminPushUI(optedIn && subId ? "on" : "off", subId);
-                });
-            } catch (_) {
-                setAdminPushUI("off", "");
-            }
-        }
-
-        async function toggleAdminPush() {
-            if (adminPushBusy) return;
-            adminPushBusy = true;
-            const btnEl = document.getElementById("admin-push-toggle");
-            const prevText = btnEl.textContent;
-            btnEl.textContent = "Working...";
-
-            try {
-                if (Notification.permission === "denied") {
-                    alert("Chrome mein Notifications Block hain. Address bar ke lock/tune icon -> Permissions -> Notifications -> Allow karein, phir reload karein.");
-                    setAdminPushUI("blocked");
-                    return;
-                }
-
-                await withAdminOneSignal(async (OneSignal) => {
-                    const currentlyOptedIn = Boolean(OneSignal.User?.PushSubscription?.optedIn);
-
-                    if (currentlyOptedIn) {
-                        await OneSignal.User.PushSubscription.optOut();
-                        setAdminPushUI("off", "");
-                        return;
-                    }
-
-                    if (!OneSignal.Notifications.permission) {
-                        await OneSignal.Notifications.requestPermission();
-                    }
-                    await OneSignal.User.PushSubscription.optIn();
-                    await OneSignal.login("admin");
-
-                    await new Promise((r) => setTimeout(r, 1500));
-                    const optedIn = Boolean(OneSignal.User?.PushSubscription?.optedIn);
-                    const subId = OneSignal.User?.PushSubscription?.id || "";
-
-                    if (!optedIn || !subId) {
-                        throw new Error("Subscription ID create nahi hui. Hard refresh karke dobara Turn ON dabayein.");
-                    }
-                    setAdminPushUI("on", subId);
-                    alert("Alerts ON ho gaye!\nExternal ID: admin\nSub ID: " + subId);
-                });
-            } catch (err) {
-                alert("Push toggle error: " + (err?.message || err));
-                await refreshAdminPushUI();
-            } finally {
-                adminPushBusy = false;
-                if (btnEl.textContent === "Working...") btnEl.textContent = prevText;
-            }
-        }
-
-        window.addEventListener("load", () => {
-            setTimeout(refreshAdminPushUI, 1200);
-        });
-    </script>
+window.addEventListener("load", () => {
+    setTimeout(syncAdminPushSilently, 1200);
+});
+</script>
 </body>
 </html>
