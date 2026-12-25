@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Assignment Alerts (Trial)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen p-4">
+  <div class="max-w-3xl mx-auto space-y-4">
+    <div class="bg-white p-4 rounded-2xl shadow flex items-center justify-between">
+      <h1 class="font-extrabold text-lg">Admin Alerts (Trial)</h1>
+      <button onclick="bindDevicePushOnce('admin', true)" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">
+        Bind This Device (admin)
+      </button>
+    </div>
+    <div id="adminLog" class="space-y-2"></div>
+  </div>
+  <script src="config.js"></script>
+  <script src="onesignal-sync.js"></script>
+  <script>
+    async function loadAdminLog() {
+      const { SUPABASE_URL, SUPABASE_ANON_KEY } = window.TRIAL_CFG;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/lead_assignments?order=id.desc&limit=25`, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+      });
+      const rows = res.ok ? await res.json() : [];
+      document.getElementById('adminLog').innerHTML = rows.map(r => `
+        <div class="bg-white p-3.5 rounded-xl shadow-sm text-xs flex justify-between">
+          <span>Lead #${r.lead_id} → <strong>${r.tech_id}</strong> (${r.customer_name || ''})</span>
+          <span class="font-bold">${r.call_status}</span>
+        </div>
+      `).join('');
+    }
+    window.addEventListener('load', () => {
+      bindDevicePushOnce('admin', false);
+      loadAdminLog();
+      setInterval(loadAdminLog, 7000);
+    });
+  </script>
+</body>
+</html>
