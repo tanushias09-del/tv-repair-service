@@ -56,7 +56,7 @@
         <div class="bg-white p-5 rounded-2xl border border-theme-300/60 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-lg sm:text-xl font-extrabold text-theme-900">Assigned TV Repair Jobs</h1>
-                <p class="text-xs text-theme-800">1. Verify Visit OTP and click live TV photo on arrival. 2. Verify Drop OTP on delivery to complete payment.</p>
+                <p class="text-xs text-theme-800">1. Verify Visit OTP on arrival (photo optional). 2. For visiting/service charge use same Visit OTP QR; for TV delivery use Drop OTP.</p>
             </div>
             <button type="button" onclick="syncAndRenderTechJobs(true)" class="bg-theme-100 hover:bg-theme-300/50 text-theme-900 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
                 <i class="ph-bold ph-arrows-clockwise"></i> Refresh
@@ -66,13 +66,13 @@
         <div id="techJobsContainer" class="space-y-6"></div>
     </main>
 
-    <!-- RAZORPAY QR & PAYMENT MODAL (Opens after Drop OTP is verified) -->
+    <!-- RAZORPAY QR & PAYMENT MODAL -->
     <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-theme-300">
             <div class="bg-theme-900 text-white p-5 flex items-center justify-between">
                 <div>
-                    <span class="text-[11px] text-theme-accent font-bold uppercase">Drop OTP Verified</span>
-                    <h3 class="text-lg font-extrabold">Collect Customer Payment</h3>
+                    <span id="modalPaymentBadge" class="text-[11px] text-theme-accent font-bold uppercase">OTP Verified</span>
+                    <h3 id="modalPaymentTitle" class="text-lg font-extrabold">Collect Customer Payment</h3>
                 </div>
                 <button type="button" onclick="closePaymentModal()" class="text-theme-300 hover:text-white p-1">
                     <i class="ph-bold ph-x text-xl"></i>
@@ -103,10 +103,10 @@
 
                 <!-- Razorpay QR Section -->
                 <div id="onlineQrBox" class="bg-theme-50 p-5 rounded-2xl border border-theme-300 text-center space-y-2">
-                    <p class="text-xs font-extrabold text-theme-900 uppercase tracking-wider">Scan & Pay via Razorpay / UPI</p>
+                    <p class="text-xs font-extrabold text-theme-900 uppercase tracking-wider">Scan &amp; Pay via Razorpay / UPI</p>
                     <img id="modalQrImage" src="" alt="Razorpay QR Code" class="w-52 h-52 mx-auto object-contain bg-white p-2.5 rounded-2xl border border-theme-300 shadow-sm">
                     <p id="modalMerchantLabel" class="text-xs font-bold text-theme-700"></p>
-                    <p class="text-[11px] text-theme-800">Have the customer scan the QR code, then click Confirm Payment & Done.</p>
+                    <p class="text-[11px] text-theme-800">Have the customer scan the QR code, then click Confirm Payment &amp; Done.</p>
                 </div>
 
                 <!-- Cash Section -->
@@ -118,7 +118,7 @@
 
                 <button type="button" onclick="finalizeJobPayment()"
                     class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-4 rounded-2xl shadow-lg text-sm flex items-center justify-center gap-2">
-                    <i class="ph-bold ph-check-circle text-lg"></i> Confirm Payment & Done
+                    <i class="ph-bold ph-check-circle text-lg"></i> Confirm Payment &amp; Done
                 </button>
             </div>
         </div>
@@ -132,13 +132,19 @@
         }
 
         let activePaymentJobId = null;
+        let activePaymentType = 'DROP'; // 'DROP' | 'SERVICE_VISIT'
         let selectedPaymentMode = 'ONLINE';
         let lastJobsSignature = '';
         let isSyncInFlight = false;
+        let isPhotoPickerBusy = false;
         const pendingJobPhotos = {};
 
         function normalizeTechId(val) {
             return String(val || '').trim().toLowerCase();
+        }
+
+        function cleanPhoneDigits(phone) {
+            return String(phone || '').replace(/\D/g, '');
         }
 
         function getMyJobs(session) {
@@ -150,8 +156,21 @@
 
         function buildJobsSignature(jobs) {
             return JSON.stringify(
-                jobs.map(j => [j.id, j.status, j.amount, j.visitOtp, j.dropOtp, j.paymentMethod])
+                jobs.map(j => [j.id, j.status, j.amount, j.visitOtp, j.dropOtp, j.paymentMethod, Boolean(j.tvPhotoData)])
             );
+        }
+
+        function openPicker(inputId) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            isPhotoPickerBusy = true;
+            el.value = '';
+            el.click();
+            setTimeout(() => {
+                if (!el.files || !el.files.length) {
+                    isPhotoPickerBusy = false;
+                }
+            }, 3000);
         }
 
         function renderTechJobs() {
@@ -168,6 +187,8 @@
             }
 
             container.innerHTML = myJobs.map(job => {
+                const phoneHref = cleanPhoneDigits(job.customerPhone);
+
                 if (job.status === 'ASSIGNED') {
                     const savedPreview = pendingJobPhotos[job.id] || '';
                     return `
@@ -178,27 +199,27 @@
                                 <h2 class="text-xl font-extrabold text-theme-900 mt-2">${job.customerName}</h2>
                                 <p class="text-xs text-theme-800 mt-0.5"><i class="ph-fill ph-map-pin text-theme-700"></i> ${job.address}</p>
                             </div>
-                            <a href="tel:${job.customerPhone}" class="bg-theme-700 text-white text-xs font-bold px-4 py-2.5 rounded-full flex items-center gap-1.5">
+                            <a href="tel:${phoneHref}" class="bg-theme-700 text-white text-xs font-bold px-4 py-2.5 rounded-full flex items-center gap-1.5">
                                 <i class="ph-fill ph-phone"></i> Call Customer
                             </a>
                         </div>
 
                         <div class="bg-theme-50 p-4 rounded-2xl text-xs space-y-1 border border-theme-300/50">
                             <p><strong>Job ID:</strong> ${job.id}</p>
-                            <p><strong>TV Brand & Type:</strong> ${job.tvBrand} (${job.tvType})</p>
+                            <p><strong>TV Brand &amp; Type:</strong> ${job.tvBrand} (${job.tvType})</p>
                             <p><strong>Complaint:</strong> ${job.issue}</p>
                             <p><strong>Est. Amount:</strong> ₹${job.amount}</p>
                         </div>
 
                         <div class="space-y-4">
                             <div>
-                                <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">1. Enter 4-Digit Visit OTP from Customer *</label>
+                                <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">1. Enter 4-Digit Visit / Pickup OTP from Customer *</label>
                                 <input type="text" id="visitOtpInput_${job.id}" maxlength="4" inputmode="numeric" placeholder="Enter 4-digit OTP"
                                     class="w-full bg-theme-50 px-4 py-3.5 rounded-xl border border-theme-300 text-base font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-theme-700">
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold uppercase text-theme-900 mb-2">2. TV Photo (Click Live Camera or Select from Gallery) *</label>
+                                <label class="block text-xs font-bold uppercase text-theme-900 mb-2">2. TV Photo (Optional — Live Camera or Gallery)</label>
 
                                 <input type="file" id="tvCameraInput_${job.id}" accept="image/*" capture="environment" class="hidden"
                                     onchange="handlePhotoPicked('${job.id}', this)">
@@ -206,11 +227,11 @@
                                     onchange="handlePhotoPicked('${job.id}', this)">
 
                                 <div class="grid grid-cols-2 gap-3">
-                                    <button type="button" onclick="document.getElementById('tvCameraInput_${job.id}').click()"
+                                    <button type="button" onclick="openPicker('tvCameraInput_${job.id}')"
                                         class="bg-theme-900 hover:bg-theme-700 text-white font-bold py-3 px-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm">
                                         <i class="ph-fill ph-camera text-lg text-theme-accent"></i> Live Camera
                                     </button>
-                                    <button type="button" onclick="document.getElementById('tvGalleryInput_${job.id}').click()"
+                                    <button type="button" onclick="openPicker('tvGalleryInput_${job.id}')"
                                         class="bg-theme-100 hover:bg-theme-300/60 text-theme-900 font-bold py-3 px-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 border border-theme-300">
                                         <i class="ph-fill ph-images text-lg text-theme-700"></i> Gallery / Album
                                     </button>
@@ -219,7 +240,7 @@
                                 <div id="photoPreviewWrap_${job.id}" class="${savedPreview ? '' : 'hidden'} mt-3 flex items-center gap-3 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
                                     <img id="photoPreviewImg_${job.id}" src="${savedPreview}" alt="Preview" class="w-16 h-16 rounded-lg object-cover border border-emerald-300 bg-white">
                                     <div class="text-xs">
-                                        <p class="font-bold text-emerald-800">Photo Attached Automatically!</p>
+                                        <p class="font-bold text-emerald-800">Photo Attached!</p>
                                         <p class="text-emerald-700">Ab neeche Verify Visit button dabayein.</p>
                                     </div>
                                 </div>
@@ -227,7 +248,7 @@
 
                             <button type="button" id="verifyVisitBtn_${job.id}" onclick="verifyHomeVisit('${job.id}')"
                                 class="w-full bg-theme-700 hover:bg-theme-900 text-white font-extrabold py-4 rounded-2xl shadow-md text-sm flex items-center justify-center gap-2">
-                                <i class="ph-bold ph-check-square-offset text-lg text-theme-accent"></i> Verify Visit & Upload TV Photo
+                                <i class="ph-bold ph-check-square-offset text-lg text-theme-accent"></i> Verify Visit &amp; Submit
                             </button>
                         </div>
                     </div>`;
@@ -238,31 +259,51 @@
                     <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-blue-500 shadow-sm space-y-5">
                         <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-theme-100">
                             <div>
-                                <span class="bg-blue-100 text-blue-900 text-xs font-extrabold px-3 py-1 rounded-full">STEP 2: TV DROP & PAYMENT</span>
+                                <span class="bg-blue-100 text-blue-900 text-xs font-extrabold px-3 py-1 rounded-full">STEP 2: SERVICE CHARGE OR TV DROP</span>
                                 <h2 class="text-xl font-extrabold text-theme-900 mt-2">${job.customerName}</h2>
                                 <p class="text-xs text-theme-800 mt-0.5">${job.address} • ${job.tvBrand}</p>
                             </div>
                             <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
-                                <i class="ph-fill ph-check-circle"></i> Home Visit Verified
+                                <i class="ph-fill ph-check-circle"></i> Visit / Pickup Verified
                             </span>
                         </div>
 
                         <div class="flex items-center gap-4 bg-theme-50 p-3.5 rounded-2xl border border-theme-300/50">
-                            <img src="${job.tvPhotoData}" alt="Uploaded TV" class="w-16 h-16 rounded-xl object-cover border border-theme-300">
+                            ${job.tvPhotoData
+                                ? `<img src="${job.tvPhotoData}" alt="Uploaded TV" class="w-16 h-16 rounded-xl object-cover border border-theme-300">`
+                                : `<div class="w-16 h-16 rounded-xl bg-theme-100 border border-theme-300 flex items-center justify-center text-[10px] font-bold text-theme-700">No Photo</div>`
+                            }
                             <div class="text-xs">
-                                <p class="font-bold text-theme-900">TV Photo Uploaded Successfully</p>
-                                <p class="text-theme-800 mt-0.5">Enter the customer's <strong>Drop OTP</strong> upon delivery to unlock payment.</p>
+                                <p class="font-bold text-theme-900">${job.tvPhotoData ? 'TV Photo Uploaded' : 'Verified Without Photo'}</p>
+                                <p class="text-theme-800 mt-0.5"><strong>Sirf Visiting/Service Charge:</strong> Wahi Visit/Pickup OTP daal kar QR open karein. <strong>TV Drop:</strong> Drop OTP daalein.</p>
                             </div>
                         </div>
 
-                        <div class="space-y-3">
-                            <label class="block text-xs font-bold uppercase text-theme-900">Customer 4-Digit Drop OTP *</label>
+                        <!-- Option A: Same Visit/Pickup OTP -> Service/Visiting Charge QR -->
+                        <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-300 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label class="text-xs font-extrabold uppercase text-emerald-900">Service / Visiting Charge (Same Visit/Pickup OTP)</label>
+                                <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">No Drop OTP Needed</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <input type="text" id="serviceOtpInput_${job.id}" maxlength="4" inputmode="numeric" placeholder="Same 4-digit Visit OTP"
+                                    class="flex-1 bg-white px-4 py-3 rounded-xl border border-emerald-300 text-base font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-emerald-600">
+                                <button type="button" onclick="verifyServiceChargeAndOpenPayment('${job.id}')"
+                                    class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-3 rounded-xl shadow-sm text-sm flex items-center justify-center gap-2 whitespace-nowrap">
+                                    <i class="ph-fill ph-qr-code text-lg"></i> Service Charge QR
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Option B: Normal TV Drop OTP -> Final Delivery Payment -->
+                        <div class="bg-theme-50 p-4 rounded-2xl border border-theme-300/70 space-y-3">
+                            <label class="block text-xs font-bold uppercase text-theme-900">TV Drop / Delivery (Customer 4-Digit Drop OTP)</label>
                             <div class="flex flex-col sm:flex-row gap-3">
                                 <input type="text" id="dropOtpInput_${job.id}" maxlength="4" inputmode="numeric" placeholder="Enter Drop OTP"
-                                    class="flex-1 bg-theme-50 px-4 py-3.5 rounded-xl border border-theme-300 text-base font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-theme-700">
+                                    class="flex-1 bg-white px-4 py-3 rounded-xl border border-theme-300 text-base font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-theme-700">
                                 <button type="button" onclick="verifyDropAndOpenPayment('${job.id}')"
-                                    class="bg-theme-accent hover:bg-[#d18219] text-theme-900 font-extrabold px-6 py-3.5 rounded-xl shadow-md text-sm flex items-center justify-center gap-2">
-                                    Verify Drop & Collect Payment <i class="ph-bold ph-arrow-right"></i>
+                                    class="bg-theme-accent hover:bg-[#d18219] text-theme-900 font-extrabold px-5 py-3 rounded-xl shadow-md text-sm flex items-center justify-center gap-2 whitespace-nowrap">
+                                    Verify Drop &amp; Pay <i class="ph-bold ph-arrow-right"></i>
                                 </button>
                             </div>
                         </div>
@@ -272,15 +313,18 @@
                 return `
                 <div class="bg-white rounded-3xl p-5 sm:p-6 border border-emerald-300 shadow-sm flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">COMPLETED & PAID (${job.paymentMethod})</span>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">COMPLETED &amp; PAID (${job.paymentMethod})</span>
                         <h3 class="text-lg font-extrabold text-theme-900 mt-2">${job.customerName} (${job.id})</h3>
                         <p class="text-xs text-theme-800">${job.tvBrand} • <span class="text-emerald-700 font-bold">Amount Received: ₹${job.amount}</span></p>
                     </div>
                     <a href="invoice.html?jobId=${encodeURIComponent(job.id)}"
-   class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-    <i class="ph-bold ph-receipt"></i> Invoice / WhatsApp
-</a>
-                    <img src="${job.tvPhotoData}" alt="TV" class="w-14 h-14 rounded-xl object-cover border border-theme-300">
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                        <i class="ph-bold ph-receipt"></i> Invoice / WhatsApp
+                    </a>
+                    ${job.tvPhotoData
+                        ? `<img src="${job.tvPhotoData}" alt="TV" class="w-14 h-14 rounded-xl object-cover border border-theme-300">`
+                        : `<span class="text-[11px] font-semibold text-theme-700 bg-theme-50 px-2.5 py-1 rounded-lg border border-theme-300/60">No Photo</span>`
+                    }
                 </div>`;
             }).join('');
         }
@@ -288,23 +332,42 @@
         async function handlePhotoPicked(jobId, input) {
             const wrap = document.getElementById('photoPreviewWrap_' + jobId);
             const img = document.getElementById('photoPreviewImg_' + jobId);
-            if (!wrap || !img || !input.files || !input.files[0]) return;
+            const file = input && input.files && input.files[0];
 
-            const file = input.files[0];
-            try {
-                const optimized = await compressImageFile(file, 600, 0.65);
-                pendingJobPhotos[jobId] = optimized;
-                img.src = optimized;
-                wrap.classList.remove('hidden');
-            } catch (err) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    pendingJobPhotos[jobId] = e.target.result;
-                    img.src = e.target.result;
-                    wrap.classList.remove('hidden');
-                };
-                reader.readAsDataURL(file);
+            if (!file) {
+                isPhotoPickerBusy = false;
+                return;
             }
+
+            try {
+                const optimized = typeof compressImageFile === 'function'
+                    ? await compressImageFile(file, 600, 0.65)
+                    : await readFileAsDataUrl(file);
+                pendingJobPhotos[jobId] = optimized;
+                if (img) img.src = optimized;
+                if (wrap) wrap.classList.remove('hidden');
+            } catch (_) {
+                try {
+                    const fallback = await readFileAsDataUrl(file);
+                    pendingJobPhotos[jobId] = fallback;
+                    if (img) img.src = fallback;
+                    if (wrap) wrap.classList.remove('hidden');
+                } catch (err) {
+                    alert('Could not attach photo. You can still submit with Visit OTP.');
+                }
+            } finally {
+                input.value = '';
+                isPhotoPickerBusy = false;
+            }
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
         }
 
         async function verifyHomeVisit(jobId) {
@@ -318,20 +381,16 @@
             const idx = jobs.findIndex(j => j.id === jobId);
             if (idx === -1) return;
 
-            if (otpVal !== String(jobs[idx].visitOtp).trim()) {
+            if (otpVal !== String(jobs[idx].visitOtp || '').trim()) {
                 alert('Invalid Visit OTP. Enter the 4-digit code sent to the customer.');
                 return;
             }
 
-            const photoDataUrl = pendingJobPhotos[jobId] || '';
-            if (!photoDataUrl) {
-                alert('Please click a live TV photo or select one from Gallery first.');
-                return;
-            }
+            const photoDataUrl = pendingJobPhotos[jobId] || jobs[idx].tvPhotoData || '';
 
             if (btn) {
                 btn.disabled = true;
-                btn.textContent = 'Uploading & Verifying...';
+                btn.textContent = 'Verifying & Submitting...';
             }
 
             try {
@@ -340,36 +399,70 @@
                 if (freshIdx === -1) return;
                 freshJobs[freshIdx].status = 'VISITED_VERIFIED';
                 freshJobs[freshIdx].visitVerifiedAt = new Date().toLocaleString('en-IN');
-                freshJobs[freshIdx].tvPhotoData = photoDataUrl;
+                if (photoDataUrl) {
+                    freshJobs[freshIdx].tvPhotoData = photoDataUrl;
+                }
                 saveJobs(freshJobs);
                 delete pendingJobPhotos[jobId];
                 renderTechJobs();
-            } catch (err) {
+            } catch (_) {
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = 'Verify Visit & Upload TV Photo';
+                    btn.textContent = 'Verify Visit & Submit';
                 }
-                alert('Could not save photo. Try deleting old completed jobs in Admin.');
+                alert('Could not save visit status. Try deleting old completed jobs in Admin.');
             }
+        }
+
+        function openPaymentModalForJob(job, type) {
+            activePaymentJobId = job.id;
+            activePaymentType = type;
+
+            const badge = document.getElementById('modalPaymentBadge');
+            const title = document.getElementById('modalPaymentTitle');
+            if (type === 'SERVICE_VISIT') {
+                badge.textContent = 'Visit / Pickup OTP Verified';
+                title.textContent = 'Service / Visiting Charge QR';
+            } else {
+                badge.textContent = 'Drop OTP Verified';
+                title.textContent = 'Collect Customer Payment';
+            }
+
+            document.getElementById('modalFinalAmount').value = job.amount || 0;
+            selectPayMode('ONLINE');
+            document.getElementById('paymentModal').classList.remove('hidden');
+        }
+
+        function verifyServiceChargeAndOpenPayment(jobId) {
+            if (!requireRole('technician')) return;
+
+            const input = document.getElementById('serviceOtpInput_' + jobId);
+            const otpVal = (input ? input.value : '').trim();
+            const job = getJobs().find(j => j.id === jobId);
+            if (!job) return;
+
+            if (otpVal !== String(job.visitOtp || '').trim()) {
+                alert('Invalid Visit / Pickup OTP. Service charge QR ke liye wahi Visit OTP daalein.');
+                return;
+            }
+
+            openPaymentModalForJob(job, 'SERVICE_VISIT');
         }
 
         function verifyDropAndOpenPayment(jobId) {
             if (!requireRole('technician')) return;
 
-            const dropVal = (document.getElementById('dropOtpInput_' + jobId).value || '').trim();
-            const jobs = getJobs();
-            const job = jobs.find(j => j.id === jobId);
+            const dropInput = document.getElementById('dropOtpInput_' + jobId);
+            const dropVal = (dropInput ? dropInput.value : '').trim();
+            const job = getJobs().find(j => j.id === jobId);
             if (!job) return;
 
-            if (dropVal !== String(job.dropOtp).trim()) {
+            if (dropVal !== String(job.dropOtp || '').trim()) {
                 alert('Invalid Drop OTP. Enter the code issued by the administrator.');
                 return;
             }
 
-            activePaymentJobId = jobId;
-            document.getElementById('modalFinalAmount').value = job.amount || 0;
-            selectPayMode('ONLINE');
-            document.getElementById('paymentModal').classList.remove('hidden');
+            openPaymentModalForJob(job, 'DROP');
         }
 
         function selectPayMode(mode) {
@@ -414,6 +507,7 @@
         function closePaymentModal() {
             document.getElementById('paymentModal').classList.add('hidden');
             activePaymentJobId = null;
+            activePaymentType = 'DROP';
         }
 
         function finalizeJobPayment() {
@@ -424,8 +518,11 @@
             const jobs = getJobs();
             const idx = jobs.findIndex(j => j.id === activePaymentJobId);
             if (idx !== -1) {
+                const modeLabel = selectedPaymentMode === 'ONLINE' ? 'Online (Razorpay QR)' : 'Cash';
                 jobs[idx].amount = finalAmt;
-                jobs[idx].paymentMethod = selectedPaymentMode === 'ONLINE' ? 'Online (Razorpay QR)' : 'Cash';
+                jobs[idx].paymentMethod = activePaymentType === 'SERVICE_VISIT'
+                    ? `Service/Visiting Charge · ${modeLabel}`
+                    : modeLabel;
                 jobs[idx].status = 'COMPLETED';
                 jobs[idx].completedAt = new Date().toLocaleString('en-IN');
                 saveJobs(jobs);
@@ -437,7 +534,7 @@
         function safeAutoRefresh() {
             const activeTag = document.activeElement ? document.activeElement.tagName : '';
             const hasPendingPhoto = Object.keys(pendingJobPhotos).length > 0;
-            if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || hasPendingPhoto || activePaymentJobId) {
+            if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || hasPendingPhoto || activePaymentJobId || isPhotoPickerBusy) {
                 return;
             }
             renderTechJobs();
