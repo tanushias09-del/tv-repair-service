@@ -56,7 +56,7 @@
         <div class="bg-white p-5 rounded-2xl border border-theme-300/60 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-lg sm:text-xl font-extrabold text-theme-900">Assigned TV Repair Jobs</h1>
-                <p class="text-xs text-theme-800">1. Verify Visit OTP on arrival (photo optional). 2. For visiting/service charge use same Visit OTP QR; for TV delivery use Drop OTP.</p>
+                <p class="text-xs text-theme-800">OTP aur photo optional hain — bina verification ke bhi Visit, Service Charge QR ya Drop Payment open kar sakte hain.</p>
             </div>
             <button type="button" onclick="syncAndRenderTechJobs(true)" class="bg-theme-100 hover:bg-theme-300/50 text-theme-900 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
                 <i class="ph-bold ph-arrows-clockwise"></i> Refresh
@@ -71,7 +71,7 @@
         <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-theme-300">
             <div class="bg-theme-900 text-white p-5 flex items-center justify-between">
                 <div>
-                    <span id="modalPaymentBadge" class="text-[11px] text-theme-accent font-bold uppercase">OTP Verified</span>
+                    <span id="modalPaymentBadge" class="text-[11px] text-theme-accent font-bold uppercase">Payment Collection</span>
                     <h3 id="modalPaymentTitle" class="text-lg font-extrabold">Collect Customer Payment</h3>
                 </div>
                 <button type="button" onclick="closePaymentModal()" class="text-theme-300 hover:text-white p-1">
@@ -195,7 +195,7 @@
                     <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-amber-400 shadow-sm space-y-5">
                         <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-theme-100">
                             <div>
-                                <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full">STEP 1: HOME VISIT VERIFICATION</span>
+                                <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full">STEP 1: PICKUP / SERVICE CHARGE</span>
                                 <h2 class="text-xl font-extrabold text-theme-900 mt-2">${job.customerName}</h2>
                                 <p class="text-xs text-theme-800 mt-0.5"><i class="ph-fill ph-map-pin text-theme-700"></i> ${job.address}</p>
                             </div>
@@ -213,13 +213,13 @@
 
                         <div class="space-y-4">
                             <div>
-                                <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">1. Enter 4-Digit Visit / Pickup OTP from Customer *</label>
-                                <input type="text" id="visitOtpInput_${job.id}" maxlength="4" inputmode="numeric" placeholder="Enter 4-digit OTP"
+                                <label class="block text-xs font-bold uppercase text-theme-900 mb-1.5">1. Visit / Pickup OTP (Optional)</label>
+                                <input type="text" id="visitOtpInput_${job.id}" maxlength="4" inputmode="numeric" placeholder="Optional — Enter OTP or leave blank"
                                     class="w-full bg-theme-50 px-4 py-3.5 rounded-xl border border-theme-300 text-base font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-theme-700">
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold uppercase text-theme-900 mb-2">2. TV Photo (Optional — Live Camera or Gallery)</label>
+                                <label class="block text-xs font-bold uppercase text-theme-900 mb-2">2. TV Photo (Optional — Bina photo ke bhi chalega)</label>
 
                                 <input type="file" id="tvCameraInput_${job.id}" accept="image/*" capture="environment" class="hidden"
                                     onchange="handlePhotoPicked('${job.id}', this)">
@@ -241,15 +241,21 @@
                                     <img id="photoPreviewImg_${job.id}" src="${savedPreview}" alt="Preview" class="w-16 h-16 rounded-lg object-cover border border-emerald-300 bg-white">
                                     <div class="text-xs">
                                         <p class="font-bold text-emerald-800">Photo Attached!</p>
-                                        <p class="text-emerald-700">Ab neeche Verify Visit button dabayein.</p>
+                                        <p class="text-emerald-700">Ab neeche button dabayein.</p>
                                     </div>
                                 </div>
                             </div>
 
-                            <button type="button" id="verifyVisitBtn_${job.id}" onclick="verifyHomeVisit('${job.id}')"
-                                class="w-full bg-theme-700 hover:bg-theme-900 text-white font-extrabold py-4 rounded-2xl shadow-md text-sm flex items-center justify-center gap-2">
-                                <i class="ph-bold ph-check-square-offset text-lg text-theme-accent"></i> Verify Visit &amp; Submit
-                            </button>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button type="button" id="verifyVisitBtn_${job.id}" onclick="verifyHomeVisit('${job.id}')"
+                                    class="w-full bg-theme-700 hover:bg-theme-900 text-white font-extrabold py-4 px-4 rounded-2xl shadow-md text-sm flex items-center justify-center gap-2">
+                                    <i class="ph-bold ph-check-square-offset text-lg text-theme-accent"></i> Pickup / Visit Done
+                                </button>
+                                <button type="button" onclick="verifyServiceChargeAndOpenPayment('${job.id}', 'visitOtpInput_${job.id}')"
+                                    class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-4 px-4 rounded-2xl shadow-md text-sm flex items-center justify-center gap-2">
+                                    <i class="ph-fill ph-qr-code text-lg"></i> Service Charge QR
+                                </button>
+                            </div>
                         </div>
                     </div>`;
                 }
@@ -264,7 +270,7 @@
                                 <p class="text-xs text-theme-800 mt-0.5">${job.address} • ${job.tvBrand}</p>
                             </div>
                             <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
-                                <i class="ph-fill ph-check-circle"></i> Visit / Pickup Verified
+                                <i class="ph-fill ph-check-circle"></i> Visit / Pickup Done
                             </span>
                         </div>
 
@@ -274,36 +280,36 @@
                                 : `<div class="w-16 h-16 rounded-xl bg-theme-100 border border-theme-300 flex items-center justify-center text-[10px] font-bold text-theme-700">No Photo</div>`
                             }
                             <div class="text-xs">
-                                <p class="font-bold text-theme-900">${job.tvPhotoData ? 'TV Photo Uploaded' : 'Verified Without Photo'}</p>
-                                <p class="text-theme-800 mt-0.5"><strong>Sirf Visiting/Service Charge:</strong> Wahi Visit/Pickup OTP daal kar QR open karein. <strong>TV Drop:</strong> Drop OTP daalein.</p>
+                                <p class="font-bold text-theme-900">${job.tvPhotoData ? 'TV Photo Uploaded' : 'Proceeded Without Photo'}</p>
+                                <p class="text-theme-800 mt-0.5">OTP optional hai — bina code daale bhi Service Charge QR ya Drop Payment open ho jayega.</p>
                             </div>
                         </div>
 
-                        <!-- Option A: Same Visit/Pickup OTP -> Service/Visiting Charge QR -->
+                        <!-- Option A: Service / Visiting Charge QR -->
                         <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-300 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <label class="text-xs font-extrabold uppercase text-emerald-900">Service / Visiting Charge (Same Visit/Pickup OTP)</label>
-                                <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">No Drop OTP Needed</span>
+                                <label class="text-xs font-extrabold uppercase text-emerald-900">Service / Visiting Charge (OTP Optional)</label>
+                                <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">Direct QR</span>
                             </div>
                             <div class="flex flex-col sm:flex-row gap-3">
-                                <input type="text" id="serviceOtpInput_${job.id}" maxlength="4" inputmode="numeric" placeholder="Same 4-digit Visit OTP"
+                                <input type="text" id="serviceOtpInput_${job.id}" maxlength="4" inputmode="numeric" placeholder="Optional — Leave blank"
                                     class="flex-1 bg-white px-4 py-3 rounded-xl border border-emerald-300 text-base font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-emerald-600">
-                                <button type="button" onclick="verifyServiceChargeAndOpenPayment('${job.id}')"
+                                <button type="button" onclick="verifyServiceChargeAndOpenPayment('${job.id}', 'serviceOtpInput_${job.id}')"
                                     class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-3 rounded-xl shadow-sm text-sm flex items-center justify-center gap-2 whitespace-nowrap">
                                     <i class="ph-fill ph-qr-code text-lg"></i> Service Charge QR
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Option B: Normal TV Drop OTP -> Final Delivery Payment -->
+                        <!-- Option B: Normal TV Drop / Delivery -->
                         <div class="bg-theme-50 p-4 rounded-2xl border border-theme-300/70 space-y-3">
-                            <label class="block text-xs font-bold uppercase text-theme-900">TV Drop / Delivery (Customer 4-Digit Drop OTP)</label>
+                            <label class="block text-xs font-bold uppercase text-theme-900">TV Drop / Delivery (OTP Optional)</label>
                             <div class="flex flex-col sm:flex-row gap-3">
-                                <input type="text" id="dropOtpInput_${job.id}" maxlength="4" inputmode="numeric" placeholder="Enter Drop OTP"
+                                <input type="text" id="dropOtpInput_${job.id}" maxlength="4" inputmode="numeric" placeholder="Optional — Leave blank"
                                     class="flex-1 bg-white px-4 py-3 rounded-xl border border-theme-300 text-base font-mono font-bold tracking-widest outline-none focus:ring-2 focus:ring-theme-700">
                                 <button type="button" onclick="verifyDropAndOpenPayment('${job.id}')"
                                     class="bg-theme-accent hover:bg-[#d18219] text-theme-900 font-extrabold px-5 py-3 rounded-xl shadow-md text-sm flex items-center justify-center gap-2 whitespace-nowrap">
-                                    Verify Drop &amp; Pay <i class="ph-bold ph-arrow-right"></i>
+                                    Drop &amp; Pay <i class="ph-bold ph-arrow-right"></i>
                                 </button>
                             </div>
                         </div>
@@ -353,7 +359,7 @@
                     if (img) img.src = fallback;
                     if (wrap) wrap.classList.remove('hidden');
                 } catch (err) {
-                    alert('Could not attach photo. You can still submit with Visit OTP.');
+                    alert('Could not attach photo. You can still submit without a photo.');
                 }
             } finally {
                 input.value = '';
@@ -381,8 +387,9 @@
             const idx = jobs.findIndex(j => j.id === jobId);
             if (idx === -1) return;
 
-            if (otpVal !== String(jobs[idx].visitOtp || '').trim()) {
-                alert('Invalid Visit OTP. Enter the 4-digit code sent to the customer.');
+            // Optional OTP: agar blank hai toh allow; agar enter kiya hai toh check karein
+            if (otpVal && otpVal !== String(jobs[idx].visitOtp || '').trim()) {
+                alert('Invalid Visit OTP. Sahi code daalein ya blank chhod kar submit karein.');
                 return;
             }
 
@@ -390,7 +397,7 @@
 
             if (btn) {
                 btn.disabled = true;
-                btn.textContent = 'Verifying & Submitting...';
+                btn.textContent = 'Submitting...';
             }
 
             try {
@@ -408,7 +415,7 @@
             } catch (_) {
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = 'Verify Visit & Submit';
+                    btn.textContent = 'Pickup / Visit Done';
                 }
                 alert('Could not save visit status. Try deleting old completed jobs in Admin.');
             }
@@ -421,10 +428,10 @@
             const badge = document.getElementById('modalPaymentBadge');
             const title = document.getElementById('modalPaymentTitle');
             if (type === 'SERVICE_VISIT') {
-                badge.textContent = 'Visit / Pickup OTP Verified';
+                badge.textContent = 'Service / Visiting Charge';
                 title.textContent = 'Service / Visiting Charge QR';
             } else {
-                badge.textContent = 'Drop OTP Verified';
+                badge.textContent = 'TV Drop / Delivery';
                 title.textContent = 'Collect Customer Payment';
             }
 
@@ -433,17 +440,29 @@
             document.getElementById('paymentModal').classList.remove('hidden');
         }
 
-        function verifyServiceChargeAndOpenPayment(jobId) {
+        function verifyServiceChargeAndOpenPayment(jobId, inputId) {
             if (!requireRole('technician')) return;
 
-            const input = document.getElementById('serviceOtpInput_' + jobId);
+            const input = document.getElementById(inputId || ('serviceOtpInput_' + jobId));
             const otpVal = (input ? input.value : '').trim();
             const job = getJobs().find(j => j.id === jobId);
             if (!job) return;
 
-            if (otpVal !== String(job.visitOtp || '').trim()) {
-                alert('Invalid Visit / Pickup OTP. Service charge QR ke liye wahi Visit OTP daalein.');
+            // Optional OTP: blank hai toh direct open; agar enter kiya hai toh match check
+            if (otpVal && otpVal !== String(job.visitOtp || '').trim()) {
+                alert('Invalid Visit / Pickup OTP. Sahi code daalein ya blank chhod kar QR open karein.');
                 return;
+            }
+
+            const pendingPhoto = pendingJobPhotos[jobId];
+            if (pendingPhoto) {
+                const jobs = getJobs();
+                const idx = jobs.findIndex(j => j.id === jobId);
+                if (idx !== -1) {
+                    jobs[idx].tvPhotoData = pendingPhoto;
+                    saveJobs(jobs);
+                    delete pendingJobPhotos[jobId];
+                }
             }
 
             openPaymentModalForJob(job, 'SERVICE_VISIT');
@@ -457,8 +476,9 @@
             const job = getJobs().find(j => j.id === jobId);
             if (!job) return;
 
-            if (dropVal !== String(job.dropOtp || '').trim()) {
-                alert('Invalid Drop OTP. Enter the code issued by the administrator.');
+            // Optional OTP: blank hai toh direct open; agar enter kiya hai toh match check
+            if (dropVal && dropVal !== String(job.dropOtp || '').trim()) {
+                alert('Invalid Drop OTP. Sahi code daalein ya blank chhod kar Drop & Pay open karein.');
                 return;
             }
 
