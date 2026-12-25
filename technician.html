@@ -51,6 +51,12 @@
                 <span id="techPushBadge" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-theme-800 text-theme-300">
                     Alerts: Checking
                 </span>
+                <button type="button" id="techDutyToggleBtn" onclick="toggleTechDutyStatus()"
+    class="text-xs font-extrabold px-3 py-2 rounded-xl flex items-center gap-1.5 shrink-0 bg-amber-500 text-theme-950 hover:bg-amber-400">
+    <span id="techDutyDot" class="w-2 h-2 rounded-full bg-theme-950"></span>
+    <span id="techDutyText">INACTIVE</span>
+</button>
+                
                 <button type="button" onclick="logoutStaff()" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5 shrink-0">
                     <i class="ph-bold ph-sign-out"></i> Logout
                 </button>
@@ -165,7 +171,43 @@
         if (techSession) {
             document.getElementById('techWelcomeName').textContent = `${techSession.name} (@${techSession.username})`;
         }
+const TECH_DUTY_STORAGE_KEY = 'no1tv_tech_duty_status_v1';
 
+        function getTechDutyKey() {
+            const raw = normalizeTechId(techSession && (techSession.techId || techSession.id || techSession.username));
+            return raw ? `${TECH_DUTY_STORAGE_KEY}_${raw}` : TECH_DUTY_STORAGE_KEY;
+        }
+
+        function isTechActive() {
+            return localStorage.getItem(getTechDutyKey()) === 'ACTIVE';
+        }
+
+        function renderTechDutyNavbar() {
+            const btn = document.getElementById('techDutyToggleBtn');
+            const dot = document.getElementById('techDutyDot');
+            const txt = document.getElementById('techDutyText');
+            if (!btn || !dot || !txt) return;
+
+            const active = isTechActive();
+            txt.textContent = active ? 'ACTIVE' : 'INACTIVE';
+            btn.className = active
+                ? 'text-xs font-extrabold px-3 py-2 rounded-xl flex items-center gap-1.5 shrink-0 bg-emerald-600 text-white hover:bg-emerald-700'
+                : 'text-xs font-extrabold px-3 py-2 rounded-xl flex items-center gap-1.5 shrink-0 bg-amber-500 text-theme-950 hover:bg-amber-400';
+            dot.className = active
+                ? 'w-2 h-2 rounded-full bg-emerald-200'
+                : 'w-2 h-2 rounded-full bg-theme-950';
+        }
+
+        function toggleTechDutyStatus() {
+            const nextActive = !isTechActive();
+            localStorage.setItem(getTechDutyKey(), nextActive ? 'ACTIVE' : 'INACTIVE');
+            renderTechDutyNavbar();
+            window.dispatchEvent(new CustomEvent('no1tv:tech-duty-changed', { detail: { active: nextActive } }));
+        }
+
+        renderTechDutyNavbar();
+
+        
         let activePaymentJobId = null;
         let activePaymentType = 'DROP'; // 'DROP' | 'SERVICE_VISIT'
         let selectedPaymentMode = 'ONLINE';
