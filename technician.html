@@ -52,11 +52,11 @@
                     Alerts: Checking
                 </span>
                 <button type="button" id="techDutyToggleBtn" onclick="toggleTechDutyStatus()"
-    class="text-xs font-extrabold px-3 py-2 rounded-xl flex items-center gap-1.5 shrink-0 bg-amber-500 text-theme-950 hover:bg-amber-400">
-    <span id="techDutyDot" class="w-2 h-2 rounded-full bg-theme-950"></span>
-    <span id="techDutyText">INACTIVE</span>
-</button>
-                
+                    class="text-xs font-extrabold px-3 py-2 rounded-xl flex items-center gap-1.5 shrink-0 bg-amber-500 text-theme-950 hover:bg-amber-400">
+                    <span id="techDutyDot" class="w-2 h-2 rounded-full bg-theme-950"></span>
+                    <span id="techDutyText">INACTIVE</span>
+                </button>
+
                 <button type="button" onclick="logoutStaff()" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5 shrink-0">
                     <i class="ph-bold ph-sign-out"></i> Logout
                 </button>
@@ -166,19 +166,34 @@
 
     <script src="portal-store.js"></script>
     <script src="tv-repair-trial/config.js"></script>
-<script src="tv-repair-trial/onesignal-sync.js"></script>
-<script src="tv-repair-trial/attendance.js"></script>
-<script src="tv-repair-trial/dispatch.js"></script>
+    <script src="tv-repair-trial/onesignal-sync.js"></script>
+    <script src="tv-repair-trial/attendance.js"></script>
+    <script src="tv-repair-trial/dispatch.js"></script>
     <script>
         const TECH_ONESIGNAL_APP_ID = "614c1403-39a8-47ea-994c-e5a1d272ffee";
         const techSession = requireRole('technician');
         if (techSession) {
             document.getElementById('techWelcomeName').textContent = `${techSession.name} (@${techSession.username})`;
         }
-const TECH_DUTY_STORAGE_KEY = 'no1tv_tech_duty_status_v1';
+
+        const TECH_DUTY_STORAGE_KEY = 'no1tv_tech_duty_status_v1';
+
+        function normalizeTechId(val) {
+            return String(val || '').trim().replace(/^@+/, '').toLowerCase();
+        }
+
+        function getTechUsername() {
+            const s = (typeof techSession !== 'undefined' && techSession) ? techSession : {};
+            return normalizeTechId(s.username || s.techId || s.id);
+        }
+
+        function getTechExternalId(session) {
+            const raw = normalizeTechId(session && (session.techId || session.id || session.username));
+            return raw ? `tech_${raw}` : '';
+        }
 
         function getTechDutyKey() {
-            const raw = normalizeTechId(techSession && (techSession.techId || techSession.id || techSession.username));
+            const raw = getTechUsername();
             return raw ? `${TECH_DUTY_STORAGE_KEY}_${raw}` : TECH_DUTY_STORAGE_KEY;
         }
 
@@ -202,16 +217,63 @@ const TECH_DUTY_STORAGE_KEY = 'no1tv_tech_duty_status_v1';
                 : 'w-2 h-2 rounded-full bg-theme-950';
         }
 
-        function toggleTechDutyStatus() {
+        async function syncAttendanceToSupabase(active) {
+            const techId = getTechUsername();
+            if (!techId) return;
+
+            const s = (typeof techSession !== 'undefined' && techSession) ? techSession : {};
+            const techName = s.name || techId;
+            const techPhone = s.phone || '';
+
+            if (typeof setTechAttendance === 'function') {
+                await setTechAttendance(techId, techName, techPhone, Boolean(active));
+                return;
+            }
+
+            const cfg = window.TRIAL_CFG || {};
+            if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
+                const today = new Date().toISOString().slice(0, 10);
+                const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/tech_attendance?on_conflict=tech_id`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': cfg.SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${cfg.SUPABASE_ANON_KEY}`,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'resolution=merge-duplicates,return=minimal'
+                    },
+                    body: JSON.stringify([{
+                        tech_id: techId,
+                        tech_name: techName,
+                        tech_phone: techPhone,
+                        attendance_date: today,
+                        is_active: Boolean(active),
+                        updated_at: new Date().toISOString()
+                    }])
+                });
+                if (!res.ok) {
+                    throw new Error(`tech_attendance upsert failed: ${res.status}`);
+                }
+            }
+        }
+
+        async function toggleTechDutyStatus() {
             const nextActive = !isTechActive();
             localStorage.setItem(getTechDutyKey(), nextActive ? 'ACTIVE' : 'INACTIVE');
             renderTechDutyNavbar();
             window.dispatchEvent(new CustomEvent('no1tv:tech-duty-changed', { detail: { active: nextActive } }));
+
+            try {
+                await syncAttendanceToSupabase(nextActive);
+            } catch (err) {
+                console.error('Supabase attendance sync failed:', err);
+            }
         }
 
         renderTechDutyNavbar();
+        if (getTechUsername()) {
+            syncAttendanceToSupabase(isTechActive()).catch(() => {});
+        }
 
-        
         let activePaymentJobId = null;
         let activePaymentType = 'DROP'; // 'DROP' | 'SERVICE_VISIT'
         let selectedPaymentMode = 'ONLINE';
@@ -220,15 +282,6 @@ const TECH_DUTY_STORAGE_KEY = 'no1tv_tech_duty_status_v1';
         let isPhotoPickerBusy = false;
         let pushBindBusy = false;
         const pendingJobPhotos = {};
-
-        function normalizeTechId(val) {
-            return String(val || '').trim().toLowerCase();
-        }
-
-        function getTechExternalId(session) {
-            const raw = normalizeTechId(session && (session.techId || session.id || session.username));
-            return raw ? `tech_${raw}` : '';
-        }
 
         function cleanPhoneDigits(phone) {
             return String(phone || '').replace(/\D/g, '');
@@ -284,6 +337,16 @@ const TECH_DUTY_STORAGE_KEY = 'no1tv_tech_duty_status_v1';
             if (interactive && allowBtn) allowBtn.textContent = 'Connecting Device...';
 
             try {
+                if (typeof bindDevicePushOnce === 'function') {
+                    const ok = await bindDevicePushOnce(extId, interactive);
+                    updatePushStatusUI(ok ? 'granted' : Notification.permission);
+                    if (ok) {
+                        const modal = document.getElementById('techPushPromptModal');
+                        if (modal) modal.classList.add('hidden');
+                    }
+                    return;
+                }
+
                 window.OneSignalDeferred = window.OneSignalDeferred || [];
                 await new Promise((resolve) => {
                     const timeout = setTimeout(resolve, 8000);
@@ -795,6 +858,9 @@ const TECH_DUTY_STORAGE_KEY = 'no1tv_tech_duty_status_v1';
         window.addEventListener('storage', () => syncAndRenderTechJobs(false));
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) {
+                if (getTechUsername()) {
+                    syncAttendanceToSupabase(isTechActive()).catch(() => {});
+                }
                 activateTechPush(false);
                 syncAndRenderTechJobs(false);
             }
