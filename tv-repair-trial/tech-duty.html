@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technician Duty &amp; Leads (Trial)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen p-4">
+  <div class="max-w-3xl mx-auto space-y-4">
+    <div class="bg-white p-4 rounded-2xl shadow flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2">
+        <input id="techIdInput" placeholder="Tech ID (e.g. suresh)" class="border rounded-xl px-3 py-2 text-xs font-bold">
+        <button id="dutyBtn" onclick="toggleDuty()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-100 text-rose-800">INACTIVE</button>
+      </div>
+      <button id="pushBindBtn" onclick="enableTechPush()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">
+        Enable Device Alerts (1x)
+      </button>
+    </div>
+
+    <div id="pendingLockBanner" class="hidden bg-amber-100 border border-amber-400 text-amber-950 p-3 rounded-xl text-xs font-bold">
+      Call status lock active: jab tak Visit Confirmed ya Not Connected select nahi hoga, naye kaam ka flow unlocked nahi hoga.
+    </div>
+
+    <div id="techLeadsBox" class="space-y-3"></div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="onesignal-sync.js"></script>
+  <script src="attendance.js"></script>
+  <script src="dispatch.js"></script>
+  <script>
+    const TECH_KEY = 'trial_tech_id';
+    let currentActive = false;
+
+    function getTechId() {
+      const inp = document.getElementById('techIdInput');
+      const val = (inp.value || localStorage.getItem(TECH_KEY) || '').trim().toLowerCase();
+      if (val) localStorage.setItem(TECH_KEY, val);
+      inp.value = val;
+      return val;
+    }
+
+    async function enableTechPush() {
+      const id = getTechId();
+      if (!id) return alert('Pehle Tech ID daalein.');
+      const ok = await bindDevicePushOnce('tech_' + id, true);
+      document.getElementById('pushBindBtn').textContent = ok ? 'Device Connected (ON)' : 'Check Permission';
+    }
+
+    async function toggleDuty() {
+      const id = getTechId();
+      if (!id) return alert('Pehle Tech ID daalein.');
+      await setTechAttendance(id, id, '', !currentActive);
+      await refreshAll();
+    }
+
+    async function confirmCall(assignmentId, status) {
+      await updateCallConfirmation(assignmentId, status);
+      await refreshAll();
+    }
+
+    async function refreshAll() {
+      const id = getTechId();
+      if (!id) return;
+      await bindDevicePushOnce('tech_' + id, false);
+
+      const att = await loadTechAttendanceRow(id);
+      currentActive = att.is_active;
+      const btn = document.getElementById('dutyBtn');
+      btn.textContent = currentActive ? 'ACTIVE (Today)' : 'INACTIVE';
+      btn.className = currentActive
+        ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white'
+        : 'px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-100 text-rose-800';
+
+      const rows = await fetchTechAssignments(id);
+      const hasPending = rows.some(r => r.call_status === 'PENDING');
+      document.getElementById('pendingLockBanner').classList.toggle('hidden', !hasPending);
+
+      document.getElementById('techLeadsBox').innerHTML = rows.map(r => `
+        <div class="bg-white p-4 rounded-2xl shadow border ${r.call_status === 'PENDING' ? 'border-amber-400' : 'border-slate-200'} space-y-3">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="font-extrabold text-sm">${r.customer_name || 'Customer'} (${r.phone || ''})</p>
+              <p class="text-xs text-slate-600">Lead #${r.lead_id} • ${r.area || ''} • ${r.issue || ''}</p>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100">${r.call_status}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="confirmCall(${r.id}, 'VISIT_CONFIRMED')"
+              class="p-3 rounded-xl text-xs font-extrabold ${r.call_status === 'VISIT_CONFIRMED' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-950 border border-emerald-300'}">
+              Visit Confirmed
+            </button>
+            <button onclick="confirmCall(${r.id}, 'NOT_CONNECTED')"
+              class="p-3 rounded-xl text-xs font-extrabold ${r.call_status === 'NOT_CONNECTED' ? 'bg-red-600 text-white' : 'bg-red-50 text-red-950 border border-red-300'}">
+              Not Picked / Not Connected
+            </button>
+          </div>
+        </div>
+      `).join('') || '<div class="bg-white p-6 rounded-2xl text-xs text-slate-500 text-center">Koi assigned lead nahi hai.</div>';
+    }
+
+    window.addEventListener('load', () => {
+      getTechId();
+      refreshAll();
+      setInterval(refreshAll, 7000);
+    });
+  </script>
+</body>
+</html>
