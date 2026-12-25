@@ -1,27 +1,48 @@
 async function bindDevicePushOnce(externalId, askPermission) {
-  if (!('Notification' in window) || Notification.permission === 'denied') return false;
+  if (!externalId || !('Notification' in window) || Notification.permission === 'denied') return false;
   window.OneSignalDeferred = window.OneSignalDeferred || [];
+
   return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(false), 8000);
     window.OneSignalDeferred.push(async function (OneSignal) {
       try {
         if (!window.__trialOsInit) {
-          try { await OneSignal.init({ appId: window.TRIAL_CFG.ONESIGNAL_APP_ID }); }
-          catch (e) { if (!/already initialized/i.test(String(e && e.message || e))) return resolve(false); }
+          try {
+            await OneSignal.init({ appId: window.TRIAL_CFG.ONESIGNAL_APP_ID });
+          } catch (err) {
+            const msg = String(err && err.message || err || '');
+            if (!/already initialized/i.test(msg)) {
+              clearTimeout(timer);
+              return resolve(false);
+            }
+          }
           window.__trialOsInit = true;
         }
-        if (askPermission && !OneSignal.Notifications.permission) {
-          await OneSignal.Notifications.requestPermission();
+
+        if (askPermission && Notification.permission !== 'granted') {
+          if (typeof OneSignal.Notifications?.requestPermission === 'function') {
+            await OneSignal.Notifications.requestPermission();
+          } else if (typeof Notification.requestPermission === 'function') {
+            await Notification.requestPermission();
+          }
         }
+
         if (Notification.permission === 'granted') {
-          if (OneSignal.User && OneSignal.User.PushSubscription && !OneSignal.User.PushSubscription.optedIn) {
+          if (OneSignal.User?.PushSubscription && !OneSignal.User.PushSubscription.optedIn) {
             await OneSignal.User.PushSubscription.optIn();
           }
-          await OneSignal.login(String(externalId));
-          resolve(true);
-        } else {
-          resolve(false);
+          if (typeof OneSignal.login === 'function') {
+            await OneSignal.login(String(externalId));
+          }
+          clearTimeout(timer);
+          return resolve(true);
         }
-      } catch (_) { resolve(false); }
+        clearTimeout(timer);
+        resolve(false);
+      } catch (_) {
+        clearTimeout(timer);
+        resolve(false);
+      }
     });
   });
 }
