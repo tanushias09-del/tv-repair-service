@@ -89,10 +89,10 @@
     </script>
     <!-- ================= END SEO ================= -->
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts: 2 Brand Fonts (Plus Jakarta Sans for Display & Inter for Body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
         rel="stylesheet">
 
     <!-- Tailwind CSS -->
@@ -102,22 +102,24 @@
             theme: {
                 extend: {
                     fontFamily: {
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
                         sans: ['Inter', 'sans-serif'],
                     },
                     colors: {
-                        theme: {
-                            900: '#0A1A1A',
-                            800: '#25383A',
-                            700: '#174D4D',
-                            600: '#1F6363',
-                            300: '#C9C0B3',
-                            100: '#EFECE6',
-                            50: '#F8F7F4',
-                            accent: '#E79527',
+                        brand: {
+                            navy: '#1F2A44',      /* 60% Dusk Sky / Deep Navy */
+                            violet: '#2E1F47',    /* 30% Deep Violet */
+                            beige: '#E8DCC8',     /* Warm Beige */
+                            gold: '#C6A75E',      /* Soft Gold */
+                            orange: '#F97316',    /* 10% Orange CTA */
                         }
                     },
-                    borderRadius: {
-                        '4xl': '2rem',
+                    spacing: {
+                        '8px': '8px',
+                        '16px': '16px',
+                        '24px': '24px',
+                        '32px': '32px',
+                        '48px': '48px',
                     }
                 }
             }
@@ -127,116 +129,259 @@
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
+    <!-- Three.js & GSAP ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
     <style>
+        /* ================= 1. DESIGN SYSTEM & TOKENS ================= */
+        :root {
+            /* 3 Core Brand Colours + 60-30-10 Palette */
+            --color-navy: #1F2A44;
+            --color-beige: #E8DCC8;
+            --color-gold: #C6A75E;
+
+            --color-dusk-sky: #1F2A44;     /* 60% Base */
+            --color-deep-violet: #2E1F47;  /* 30% Surface/Secondary */
+            --color-cta-orange: #F97316;   /* 10% CTA Accent */
+
+            /* Dynamic Scroll Day/Night Variables */
+            --sky-bg: #1F2A44;
+            --surface-bg: rgba(46, 31, 71, 0.88);
+            --card-bg: rgba(31, 42, 68, 0.85);
+            --text-primary: #E8DCC8;
+            --text-secondary: rgba(232, 220, 200, 0.85);
+            --border-subtle: rgba(198, 167, 94, 0.35);
+
+            /* 2 Brand Fonts */
+            --font-display: 'Plus Jakarta Sans', sans-serif;
+            --font-body: 'Inter', sans-serif;
+
+            /* 1 Spacing Scale (8-Point Grid: 8, 16, 24, 32, 48) */
+            --space-1: 8px;
+            --space-2: 16px;
+            --space-3: 24px;
+            --space-4: 32px;
+            --space-5: 48px;
+
+            /* 3 Typography Sizes (Fluidly scaled to prevent overflow while hitting exact targets on desktop) */
+            --type-headline: clamp(48px, 8.5vw, 124px);
+            --type-body: clamp(20px, 2.2vw, 30px);
+            --type-label: clamp(18px, 1.9vw, 26px);
+        }
+
         html,
         body {
             max-width: 100%;
             overflow-x: hidden;
+            font-family: var(--font-body);
+            background-color: var(--sky-bg);
+            color: var(--text-primary);
+            transition: background-color 0.1s linear, color 0.1s linear;
         }
 
+        /* ================= 3. TYPOGRAPHY SCALE ENFORCEMENT ================= */
+        .ds-headline {
+            font-family: var(--font-display);
+            font-size: var(--type-headline);
+            line-height: 0.95;
+            letter-spacing: -0.03em;
+            font-weight: 800;
+        }
+
+        .ds-body {
+            font-family: var(--font-body);
+            font-size: var(--type-body);
+            line-height: 1.35;
+        }
+
+        .ds-label {
+            font-family: var(--font-display);
+            font-size: var(--type-label);
+            line-height: 1.2;
+            font-weight: 700;
+        }
+
+        /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 8px;
         }
 
         ::-webkit-scrollbar-track {
-            background: #EFECE6;
+            background: var(--color-navy);
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #174D4D;
-            border-radius: 4px;
+            background: var(--color-gold);
+            border-radius: 8px;
         }
 
-        ::-webkit-scrollbar-thumb:hover {
-            background: #0A1A1A;
+        /* ================= 4. 60-30-10 RULE & SURFACES ================= */
+        .surface-60 {
+            background-color: var(--sky-bg);
+        }
+
+        .surface-30 {
+            background-color: var(--surface-bg);
+            border: 1px solid var(--border-subtle);
+            backdrop-filter: blur(16px);
+        }
+
+        .card-30 {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            backdrop-filter: blur(12px);
         }
 
         .soft-shadow {
-            box-shadow: 0 10px 40px -10px rgba(10, 26, 26, 0.12);
+            box-shadow: 0 16px 48px -8px rgba(15, 20, 36, 0.45);
         }
 
-        /* Scoped Location Section Styles (Does not override Tailwind sections) */
+        /* ================= 7. MICRO INTERACTIONS (HOVER, PRESS, SUCCESS) ================= */
+        .btn-micro {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.22s ease,
+                        border-color 0.22s ease;
+            user-select: none;
+            cursor: pointer;
+        }
+
+        .btn-micro:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 24px -4px rgba(249, 115, 22, 0.42);
+        }
+
+        .btn-micro:active {
+            transform: translateY(1px) scale(0.96);
+            box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-cta-10 {
+            background-color: var(--color-cta-orange);
+            color: #FFFFFF;
+            border: 2px solid var(--color-cta-orange);
+        }
+
+        .btn-cta-10:hover {
+            background-color: #EA580C;
+            border-color: #EA580C;
+        }
+
+        .btn-secondary-30 {
+            background-color: var(--color-deep-violet);
+            color: var(--color-beige);
+            border: 2px solid var(--color-gold);
+        }
+
+        .btn-secondary-30:hover {
+            background-color: var(--color-navy);
+            box-shadow: 0 12px 24px -4px rgba(198, 167, 94, 0.35);
+        }
+
+        .btn-micro.is-success {
+            background-color: #16A34A !important;
+            border-color: #16A34A !important;
+            color: #FFFFFF !important;
+            transform: scale(1.02);
+            box-shadow: 0 10px 24px rgba(22, 163, 74, 0.45) !important;
+        }
+
+        /* ================= 5. THREE.JS HERO CONTAINER ================= */
+        #three-hero-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Scoped Location Section Styles aligned to 8px Grid & Brand System */
         .location-widget-wrap,
         .location-widget-wrap * {
             box-sizing: border-box;
         }
 
         .location-widget-wrap .container {
-            max-width: 960px;
+            max-width: 1280px;
             margin: 0 auto;
-            padding: 0 16px;
+            padding: 0 24px;
         }
 
         .location-widget-wrap .filter-bar {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 12px;
+            gap: 16px;
             flex-wrap: wrap;
-            margin-bottom: 26px;
+            margin-bottom: 32px;
         }
 
         .location-widget-wrap .search-box {
             position: relative;
             width: 100%;
-            max-width: 240px;
+            max-width: 360px;
         }
 
         .location-widget-wrap .search-box span {
             position: absolute;
-            left: 12px;
+            left: 16px;
             top: 50%;
             transform: translateY(-50%);
-            font-size: 13px;
+            font-size: 20px;
             pointer-events: none;
-            color: #25383A;
+            color: var(--color-gold);
         }
 
         .location-widget-wrap .search-box input,
         .location-widget-wrap .city-select {
             width: 100%;
-            height: 40px;
-            border-radius: 10px;
-            border: 1px solid #C9C0B3;
-            background-color: #ffffff;
-            font-size: 13px;
-            color: #0A1A1A;
+            height: 56px;
+            border-radius: 16px;
+            border: 1px solid var(--color-gold);
+            background-color: var(--color-deep-violet);
+            font-size: var(--type-label);
+            color: var(--color-beige);
             outline: none;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
 
         .location-widget-wrap .search-box input {
-            padding: 0 12px 0 34px;
+            padding: 0 16px 0 48px;
         }
 
         .location-widget-wrap .city-select {
-            max-width: 185px;
-            padding: 0 12px;
+            max-width: 280px;
+            padding: 0 16px;
             cursor: pointer;
         }
 
         .location-widget-wrap .search-box input:focus,
         .location-widget-wrap .city-select:focus {
-            border-color: #174D4D;
-            box-shadow: 0 0 0 3px rgba(23, 77, 77, 0.18);
+            border-color: var(--color-cta-orange);
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.25);
         }
 
         .location-widget-wrap .cards-wrapper {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 16px;
+            gap: 24px;
         }
 
         .location-widget-wrap .service-card {
             width: 100%;
-            max-width: 275px;
-            background: #ffffff;
-            border: 1px solid #DDD6CB;
-            border-radius: 16px;
-            padding: 18px 16px;
-            box-shadow: 0 6px 18px rgba(10, 26, 26, 0.06);
-            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            max-width: 380px;
+            background: var(--color-deep-violet);
+            border: 1px solid rgba(198, 167, 94, 0.45);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 12px 32px rgba(15, 20, 36, 0.35);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -244,84 +389,73 @@
         }
 
         .location-widget-wrap .service-card:hover {
-            transform: translateY(-4px);
-            border-color: #E79527;
-            box-shadow: 0 12px 24px rgba(10, 26, 26, 0.12);
+            transform: translateY(-6px);
+            border-color: var(--color-cta-orange);
+            box-shadow: 0 16px 36px rgba(249, 115, 22, 0.25);
         }
 
         .location-widget-wrap .city-tag {
-            font-size: 10px;
+            font-size: var(--type-label);
             font-weight: 700;
-            letter-spacing: 0.08em;
-            color: #174D4D;
+            letter-spacing: 0.06em;
+            color: var(--color-gold);
             text-transform: uppercase;
-            margin-bottom: 6px;
-        }
-
-        .location-widget-wrap .card-title {
-            font-size: 16px;
-            line-height: 1.3;
-            font-weight: 700;
-            color: #0A1A1A;
             margin-bottom: 8px;
         }
 
-        .location-widget-wrap .card-desc {
-            font-size: 12.5px;
-            line-height: 1.45;
-            color: #25383A;
+        .location-widget-wrap .card-title {
+            font-family: var(--font-display);
+            font-size: var(--type-body);
+            line-height: 1.2;
+            font-weight: 700;
+            color: var(--color-beige);
             margin-bottom: 16px;
+        }
+
+        .location-widget-wrap .card-desc {
+            font-size: var(--type-label);
+            line-height: 1.35;
+            color: rgba(232, 220, 200, 0.85);
+            margin-bottom: 24px;
         }
 
         .location-widget-wrap .actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 16px;
             flex-wrap: wrap;
         }
 
         .location-widget-wrap .call-btn {
-            background-color: #174D4D;
+            background-color: var(--color-cta-orange);
             color: #ffffff;
             text-decoration: none;
-            font-size: 12px;
-            font-weight: 600;
-            padding: 7px 14px;
-            border-radius: 999px;
+            font-size: var(--type-label);
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 16px;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            transition: background-color 0.2s ease;
-        }
-
-        .location-widget-wrap .call-btn:hover {
-            background-color: #0A1A1A;
+            gap: 8px;
         }
 
         .location-widget-wrap .whatsapp-btn {
-            background-color: #22c55e;
-            color: #ffffff;
+            background-color: var(--color-navy);
+            border: 1px solid var(--color-gold);
+            color: var(--color-beige);
             text-decoration: none;
-            font-size: 12px;
-            font-weight: 600;
-            padding: 7px 14px;
-            border-radius: 999px;
+            font-size: var(--type-label);
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 16px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            transition: background-color 0.2s ease;
-        }
-
-        .location-widget-wrap .whatsapp-btn:hover {
-            background-color: #16a34a;
         }
 
         @media (max-width: 639px) {
             .location-widget-wrap .search-box,
-            .location-widget-wrap .city-select {
-                max-width: 100%;
-            }
-
+            .location-widget-wrap .city-select,
             .location-widget-wrap .service-card {
                 max-width: 100%;
             }
@@ -329,75 +463,76 @@
     </style>
 </head>
 
-<body class="font-sans text-theme-900 bg-[#F8F7F4] antialiased flex flex-col min-h-screen overflow-x-hidden">
+<body class="antialiased flex flex-col min-h-screen overflow-x-hidden">
 
+    <!-- ================= HEADER (8px Grid & 60-30-10) ================= -->
     <header
-        class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-theme-300/40 shadow-sm transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-20 items-center gap-2">
+        class="sticky top-0 z-50 bg-[#1F2A44]/95 backdrop-blur-md border-b border-[#C6A75E]/30 shadow-lg transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-16px sm:px-24px lg:px-32px">
+            <div class="flex justify-between py-16px items-center gap-16px">
 
-                <a href="/" class="flex items-center gap-2.5 sm:gap-3 cursor-pointer min-w-0">
+                <a href="/" class="flex items-center gap-16px cursor-pointer min-w-0">
                     <img src="logo.png" alt="NO.1 TV REPAIR IN NOIDA Logo"
-                        class="h-9 sm:h-10 md:h-12 w-auto object-contain shrink-0">
+                        class="h-12 w-auto object-contain shrink-0">
 
                     <div class="flex flex-col min-w-0">
-                        <span class="font-extrabold text-base sm:text-xl md:text-2xl text-theme-900 tracking-tight leading-tight truncate">NO.1 TV REPAIR SERVICE</span>
+                        <span class="ds-label text-[#E8DCC8] tracking-tight truncate">NO.1 TV REPAIR SERVICE</span>
                         <span
-                            class="text-[10px] md:text-xs text-theme-700 font-semibold tracking-wide uppercase mt-0.5 truncate">Independent
+                            class="ds-label text-[#C6A75E] uppercase mt-8px truncate">Independent
                             TV Repair</span>
                     </div>
                 </a>
 
-                <nav class="hidden md:flex space-x-6 lg:space-x-8 items-center shrink-0">
-                    <a href="#" class="text-theme-800 hover:text-theme-700 font-medium transition-colors">Home</a>
+                <nav class="hidden xl:flex space-x-24px items-center shrink-0">
+                    <a href="#" class="ds-label text-[#E8DCC8] hover:text-[#C6A75E] transition-colors">Home</a>
                     <a href="#services"
-                        class="text-theme-800 hover:text-theme-700 font-medium transition-colors">Services</a>
+                        class="ds-label text-[#E8DCC8] hover:text-[#C6A75E] transition-colors">Services</a>
                     <a href="#gallery"
-                        class="text-theme-800 hover:text-theme-700 font-medium transition-colors">Gallery</a>
+                        class="ds-label text-[#E8DCC8] hover:text-[#C6A75E] transition-colors">Gallery</a>
                     <a href="#brands"
-                        class="text-theme-800 hover:text-theme-700 font-medium transition-colors">Brands</a>
+                        class="ds-label text-[#E8DCC8] hover:text-[#C6A75E] transition-colors">Brands</a>
                     <a href="#contact"
-                        class="text-theme-800 hover:text-theme-700 font-medium transition-colors">Contact</a>
+                        class="ds-label text-[#E8DCC8] hover:text-[#C6A75E] transition-colors">Contact</a>
 
                     <a href="staff-login.html"
-                        class="border border-theme-700 text-theme-700 hover:bg-theme-700 hover:text-white px-4 py-2 rounded-full font-semibold text-sm transition-all flex items-center gap-1.5"
+                        class="btn-micro btn-secondary-30 px-16px py-8px rounded-2xl ds-label flex items-center gap-8px"
                         title="Authorized Admin & Technician Portal Only">
-                        <i class="ph-fill ph-shield-check"></i> Staff Login
+                        <i class="ph-fill ph-shield-check"></i> Staff
                     </a>
 
                     <a href="tel:+918743986712"
-                        class="bg-theme-accent hover:bg-[#d18219] text-theme-900 px-6 py-2.5 rounded-full font-bold transition-all shadow-md flex items-center gap-2 transform hover:scale-105">
+                        class="btn-micro btn-cta-10 px-24px py-8px rounded-2xl ds-label shadow-md flex items-center gap-8px">
                         <i class="ph-fill ph-phone"></i> Call Now
                     </a>
                 </nav>
 
-                <div class="md:hidden flex items-center shrink-0">
+                <div class="xl:hidden flex items-center shrink-0">
                     <button id="mobile-menu-btn" onclick="toggleMenu()" aria-label="Toggle Menu"
-                        class="text-theme-900 focus:outline-none p-2 bg-theme-100 rounded-full">
-                        <i class="ph ph-list text-2xl"></i>
+                        class="btn-micro btn-secondary-30 p-8px rounded-2xl">
+                        <i class="ph ph-list text-3xl"></i>
                     </button>
                 </div>
             </div>
         </div>
 
-        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-theme-300/40 shadow-lg absolute w-full left-0">
-            <div class="px-4 pt-2 pb-6 space-y-2">
+        <div id="mobile-menu" class="hidden xl:hidden bg-[#2E1F47] border-t border-[#C6A75E]/40 shadow-2xl absolute w-full left-0">
+            <div class="px-16px pt-16px pb-24px space-y-8px">
                 <a href="#" onclick="toggleMenu()"
-                    class="block w-full text-left px-4 py-3 text-base font-medium text-theme-900 hover:bg-theme-100 rounded-xl">Home</a>
+                    class="block w-full text-left px-16px py-8px ds-label text-[#E8DCC8] hover:bg-[#1F2A44] rounded-xl">Home</a>
                 <a href="#services" onclick="toggleMenu()"
-                    class="block w-full text-left px-4 py-3 text-base font-medium text-theme-900 hover:bg-theme-100 rounded-xl">Services</a>
+                    class="block w-full text-left px-16px py-8px ds-label text-[#E8DCC8] hover:bg-[#1F2A44] rounded-xl">Services</a>
                 <a href="#brands" onclick="toggleMenu()"
-                    class="block w-full text-left px-4 py-3 text-base font-medium text-theme-900 hover:bg-theme-100 rounded-xl">Brands</a>
+                    class="block w-full text-left px-16px py-8px ds-label text-[#E8DCC8] hover:bg-[#1F2A44] rounded-xl">Brands</a>
                 <a href="#gallery" onclick="toggleMenu()"
-                    class="block w-full text-left px-4 py-3 text-base font-medium text-theme-900 hover:bg-theme-100 rounded-xl">Gallery</a>
+                    class="block w-full text-left px-16px py-8px ds-label text-[#E8DCC8] hover:bg-[#1F2A44] rounded-xl">Gallery</a>
                 <a href="#contact" onclick="toggleMenu()"
-                    class="block w-full text-left px-4 py-3 text-base font-medium text-theme-900 hover:bg-theme-100 rounded-xl">Contact</a>
+                    class="block w-full text-left px-16px py-8px ds-label text-[#E8DCC8] hover:bg-[#1F2A44] rounded-xl">Contact</a>
                 <a href="staff-login.html" onclick="toggleMenu()"
-                    class="block w-full text-left px-4 py-3 text-base font-bold text-theme-700 bg-theme-100/70 hover:bg-theme-100 rounded-xl flex items-center gap-2">
+                    class="btn-micro btn-secondary-30 block w-full text-left px-16px py-8px ds-label rounded-xl flex items-center gap-8px">
                     <i class="ph-fill ph-shield-check"></i> Staff / Admin Login
                 </a>
                 <a href="tel:+918743986712"
-                    class="mt-4 w-full text-center bg-theme-accent text-theme-900 px-4 py-3 rounded-xl font-bold flex justify-center items-center gap-2">
+                    class="btn-micro btn-cta-10 mt-16px w-full text-center px-16px py-16px rounded-xl ds-label flex justify-center items-center gap-8px">
                     <i class="ph-fill ph-phone"></i> Call +91 8743986712
                 </a>
             </div>
@@ -405,62 +540,60 @@
     </header>
 
     <main class="flex-grow flex flex-col">
-        <section
-            class="relative bg-theme-100 overflow-hidden pt-12 pb-20 md:pt-20 md:pb-32 rounded-b-[3rem] md:rounded-b-[5rem] border-b border-theme-300/30">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                    <div class="space-y-8 text-center lg:text-left min-w-0">
+        <!-- ================= 5. THREE.JS 3D GLASS-CARD HERO SECTION ================= -->
+        <section id="hero-section"
+            class="relative overflow-hidden pt-32px pb-48px border-b border-[#C6A75E]/30">
+            <!-- Three.js WebGL Interactive Glass Card Canvas -->
+            <canvas id="three-hero-canvas"></canvas>
+
+            <div class="max-w-7xl mx-auto px-16px sm:px-24px lg:px-32px relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-32px items-center">
+                    <div class="lg:col-span-7 space-y-24px text-center lg:text-left min-w-0">
                         <span
-                            class="inline-block py-1.5 px-4 rounded-full bg-theme-900 text-theme-accent text-xs sm:text-sm font-bold uppercase tracking-wider soft-shadow">
+                            class="inline-block py-8px px-16px rounded-2xl bg-[#2E1F47] border border-[#C6A75E] text-[#C6A75E] ds-label uppercase tracking-wider soft-shadow">
                             NO.1 TV REPAIR IN NOIDA
                         </span>
-                        <h1
-                            class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-theme-900 leading-tight tracking-tight">
-                            Professional TV Repair Service in <span class="text-theme-700 block mt-2">Ghaziabad</span>
+                        <h1 class="ds-headline text-[#E8DCC8]">
+                            TV Repair <span class="text-[#C6A75E] block mt-8px">Ghaziabad</span>
                         </h1>
-                        <p class="text-base sm:text-lg md:text-xl text-theme-800 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        <p class="ds-body text-[#E8DCC8]/90 max-w-3xl mx-auto lg:mx-0">
                             Reliable, independent repair for major TV brands in Khora Colony & NOIDA SEC-62. We bring
                             your screens back to life.
                         </p>
 
-                        <div class="pt-2">
-                            <p class="text-xs font-bold text-theme-700 mb-3 uppercase tracking-widest">Supporting
+                        <div class="pt-8px">
+                            <p class="ds-label text-[#C6A75E] mb-16px uppercase tracking-wider">Supporting
                                 Major Brands</p>
                             <div
-                                class="flex flex-wrap justify-center lg:justify-start gap-2 text-xs sm:text-sm text-theme-900 font-semibold">
-                                <span class="bg-white/80 border border-theme-300/50 px-3 py-1 rounded-full">SONY</span>
-                                <span
-                                    class="bg-white/80 border border-theme-300/50 px-3 py-1 rounded-full">SAMSUNG</span>
-                                <span class="bg-white/80 border border-theme-300/50 px-3 py-1 rounded-full">LG</span>
-                                <span
-                                    class="bg-white/80 border border-theme-300/50 px-3 py-1 rounded-full">PHILIPS</span>
-                                <span
-                                    class="bg-white/80 border border-theme-300/50 px-3 py-1 rounded-full">ONEPLUS</span>
-                                <span class="bg-white/80 border border-theme-300/50 px-3 py-1 rounded-full">TCL</span>
-                                <span class="bg-white/80 border border-theme-300/50 px-3 py-1 rounded-full">MI</span>
-                                <span
-                                    class="bg-white/80 border border-theme-300/50 px-3 py-1 rounded-full">PANASONIC</span>
-                                <span class="bg-theme-300/40 border border-theme-300 px-3 py-1 rounded-full">+
-                                    MORE</span>
+                                class="flex flex-wrap justify-center lg:justify-start gap-8px ds-label text-[#E8DCC8]">
+                                <span class="bg-[#2E1F47]/90 border border-[#C6A75E]/50 px-16px py-8px rounded-2xl">SONY</span>
+                                <span class="bg-[#2E1F47]/90 border border-[#C6A75E]/50 px-16px py-8px rounded-2xl">SAMSUNG</span>
+                                <span class="bg-[#2E1F47]/90 border border-[#C6A75E]/50 px-16px py-8px rounded-2xl">LG</span>
+                                <span class="bg-[#2E1F47]/90 border border-[#C6A75E]/50 px-16px py-8px rounded-2xl">PHILIPS</span>
+                                <span class="bg-[#2E1F47]/90 border border-[#C6A75E]/50 px-16px py-8px rounded-2xl">ONEPLUS</span>
+                                <span class="bg-[#2E1F47]/90 border border-[#C6A75E]/50 px-16px py-8px rounded-2xl">TCL</span>
+                                <span class="bg-[#2E1F47]/90 border border-[#C6A75E]/50 px-16px py-8px rounded-2xl">MI</span>
+                                <span class="bg-[#2E1F47]/90 border border-[#C6A75E]/50 px-16px py-8px rounded-2xl">PANASONIC</span>
+                                <span class="bg-[#1F2A44]/90 border border-[#C6A75E] px-16px py-8px rounded-2xl">+ MORE</span>
                             </div>
                         </div>
 
-                        <div class="flex flex-col sm:flex-row gap-4 pt-4 justify-center lg:justify-start">
+                        <div class="flex flex-col sm:flex-row gap-16px pt-16px justify-center lg:justify-start">
                             <a href="tel:+918743986712"
-                                class="bg-theme-700 hover:bg-theme-900 text-white px-8 py-4 rounded-full font-bold text-center transition-all soft-shadow flex justify-center items-center gap-2 transform hover:-translate-y-1">
-                                <i class="ph-fill ph-phone text-xl text-theme-accent"></i> Call for Repair
+                                class="btn-micro btn-cta-10 px-24px py-16px rounded-2xl ds-label text-center soft-shadow flex justify-center items-center gap-8px">
+                                <i class="ph-fill ph-phone"></i> Call for Repair
                             </a>
                             <a href="https://wa.me/918743986712" target="_blank" rel="noopener noreferrer"
-                                class="bg-[#25D366] hover:bg-[#1ebe5c] text-white px-8 py-4 rounded-full font-bold text-center transition-all soft-shadow flex justify-center items-center gap-2 transform hover:-translate-y-1">
-                                <i class="ph-fill ph-whatsapp-logo text-xl"></i> WhatsApp Us
+                                class="btn-micro btn-secondary-30 px-24px py-16px rounded-2xl ds-label text-center soft-shadow flex justify-center items-center gap-8px">
+                                <i class="ph-fill ph-whatsapp-logo text-[#C6A75E]"></i> WhatsApp Us
                             </a>
                         </div>
                     </div>
 
-                    <!-- Hero Visual -->
-                    <div class="flex justify-center relative mt-8 lg:mt-0 w-full px-2 sm:px-0 min-w-0">
+                    <!-- Hero Visual Card -->
+                    <div class="lg:col-span-5 flex justify-center relative mt-24px lg:mt-0 w-full min-w-0">
                         <div
-                            class="relative w-full max-w-lg aspect-square rounded-[2rem] lg:rounded-[3rem] overflow-hidden soft-shadow border-[4px] lg:border-[8px] border-white z-10 transform hover:scale-[1.02] transition-transform duration-500 bg-theme-800 flex items-center justify-center">
+                            class="relative w-full max-w-lg aspect-square rounded-3xl overflow-hidden soft-shadow border-4 border-[#C6A75E] z-10 bg-[#2E1F47] flex items-center justify-center">
 
                             <img src="assets/1.jpeg" alt="NO.1 TV REPAIR Service Preview"
                                 class="absolute inset-0 w-full h-full object-cover pointer-events-none">
@@ -473,17 +606,13 @@
                             </video>
 
                             <div
-                                class="absolute inset-0 z-[2] bg-gradient-to-t from-theme-900/70 to-transparent pointer-events-none">
+                                class="absolute inset-0 z-[2] bg-gradient-to-t from-[#1F2A44]/85 to-transparent pointer-events-none">
                             </div>
 
                             <div
-                                class="absolute bottom-4 left-4 lg:bottom-6 lg:left-6 z-[3] bg-theme-900/95 backdrop-blur-sm text-theme-100 px-4 py-2 lg:px-6 lg:py-3 rounded-full shadow-xl font-bold text-xs lg:text-sm flex items-center gap-2 border-2 border-theme-700">
-                                <i class="ph-fill ph-storefront text-theme-accent text-lg"></i> Visit Our Store
+                                class="absolute bottom-16px left-16px z-[3] bg-[#2E1F47]/95 backdrop-blur-md text-[#E8DCC8] px-16px py-8px rounded-2xl shadow-xl ds-label flex items-center gap-8px border-2 border-[#C6A75E]">
+                                <i class="ph-fill ph-storefront text-[#F97316]"></i> Visit Our Store
                             </div>
-                        </div>
-
-                        <div
-                            class="absolute inset-0 bg-theme-700 rounded-full opacity-15 blur-3xl transform translate-x-10 -translate-y-10 -z-10">
                         </div>
                     </div>
                 </div>
@@ -491,16 +620,16 @@
         </section>
 
         <!-- STEP 1: CITY SELECTION -->
-        <div class="location-widget-wrap py-16 md:py-20">
-            <div class="max-w-4xl mx-auto px-4 mb-8 text-center">
+        <div class="location-widget-wrap py-48px scroll-reveal">
+            <div class="max-w-5xl mx-auto px-16px mb-32px text-center">
                 <span
-                    class="inline-block bg-theme-100 text-theme-800 border border-theme-300 text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-full mb-3">
+                    class="inline-block bg-[#2E1F47] text-[#C6A75E] border border-[#C6A75E] ds-label uppercase px-16px py-8px rounded-2xl mb-16px">
                     STEP 1 • SELECT YOUR CITY
                 </span>
-                <h2 class="text-3xl md:text-5xl font-extrabold text-theme-900 mb-3">
-                    Services on Location
+                <h2 class="ds-headline text-[#E8DCC8] mb-16px">
+                    Locations
                 </h2>
-                <p class="text-theme-800 text-sm md:text-base max-w-2xl mx-auto">
+                <p class="ds-body text-[#E8DCC8]/90 max-w-3xl mx-auto">
                     Choose your city below to select a TV brand and view local service areas.
                 </p>
             </div>
@@ -509,7 +638,7 @@
                 <div class="filter-bar">
                     <div class="search-box">
                         <span><i class="ph ph-magnifying-glass"></i></span>
-                        <input type="text" id="searchInput" placeholder="Search Delhi, Noida, Ghaziabad" />
+                        <input type="text" id="searchInput" placeholder="Search city..." />
                     </div>
 
                     <select id="citySelect" class="city-select">
@@ -524,167 +653,166 @@
             </div>
         </div>
 
-        <section id="services" class="py-20 md:py-32 bg-[#F8F7F4]">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-20">
-                    <span class="text-theme-700 font-bold tracking-wider uppercase text-sm mb-2 block">Our
-                        Expertise</span>
-                    <h2 class="text-3xl md:text-5xl font-extrabold text-theme-900 mb-6">Comprehensive Repair Services
-                    </h2>
-                    <p class="text-theme-800 text-lg">Professional diagnosis and repair for various television types and
+        <!-- SERVICES SECTION -->
+        <section id="services" class="py-48px scroll-reveal">
+            <div class="max-w-7xl mx-auto px-16px sm:px-24px lg:px-32px">
+                <div class="text-center max-w-4xl mx-auto mb-32px">
+                    <span class="ds-label text-[#C6A75E] uppercase mb-8px block">Our Expertise</span>
+                    <h2 class="ds-headline text-[#E8DCC8] mb-16px">Services</h2>
+                    <p class="ds-body text-[#E8DCC8]/90">Professional diagnosis and repair for various television types and
                         common issues.</p>
                     <p
-                        class="text-sm text-theme-800 mt-4 italic bg-theme-100 border border-theme-300/60 inline-block px-4 py-2 rounded-full">
-                        *Diagnosis and repair subject to the TV model, fault condition and parts availability.</p>
+                        class="ds-label text-[#E8DCC8] mt-16px bg-[#2E1F47] border border-[#C6A75E] inline-block px-16px py-8px rounded-2xl">
+                        *Subject to TV model, fault condition and parts availability.</p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-24px">
                     <div
-                        class="bg-white rounded-[2rem] p-8 soft-shadow border border-theme-300/40 hover:border-theme-accent transition-all group">
+                        class="card-30 rounded-3xl p-24px soft-shadow hover:border-[#F97316] transition-all group">
                         <div
-                            class="w-16 h-16 bg-theme-100 rounded-2xl flex items-center justify-center mb-6 text-theme-700 group-hover:bg-theme-700 group-hover:text-theme-accent transition-colors">
+                            class="w-16 h-16 bg-[#2E1F47] border border-[#C6A75E] rounded-2xl flex items-center justify-center mb-16px text-[#C6A75E] group-hover:bg-[#F97316] group-hover:text-white transition-colors">
                             <i class="ph-fill ph-television text-3xl"></i>
                         </div>
-                        <h3 class="text-xl font-bold text-theme-900 mb-3">LCD & LED TV Repair</h3>
-                        <p class="text-theme-800 text-sm leading-relaxed">Independent repair services for LCD and LED
+                        <h3 class="ds-label text-[#E8DCC8] mb-8px">LCD & LED TV Repair</h3>
+                        <p class="ds-body text-[#E8DCC8]/85">Independent repair services for LCD and LED
                             televisions, addressing screen, power, and internal component issues.</p>
                     </div>
 
                     <div
-                        class="bg-white rounded-[2rem] p-8 soft-shadow border border-theme-300/40 hover:border-theme-accent transition-all group">
+                        class="card-30 rounded-3xl p-24px soft-shadow hover:border-[#F97316] transition-all group">
                         <div
-                            class="w-16 h-16 bg-theme-100 rounded-2xl flex items-center justify-center mb-6 text-theme-700 group-hover:bg-theme-700 group-hover:text-theme-accent transition-colors">
+                            class="w-16 h-16 bg-[#2E1F47] border border-[#C6A75E] rounded-2xl flex items-center justify-center mb-16px text-[#C6A75E] group-hover:bg-[#F97316] group-hover:text-white transition-colors">
                             <i class="ph-fill ph-monitor-play text-3xl"></i>
                         </div>
-                        <h3 class="text-xl font-bold text-theme-900 mb-3">Smart & Android TV Repair</h3>
-                        <p class="text-theme-800 text-sm leading-relaxed">Troubleshooting connectivity, software issues,
+                        <h3 class="ds-label text-[#E8DCC8] mb-8px">Smart & Android TV</h3>
+                        <p class="ds-body text-[#E8DCC8]/85">Troubleshooting connectivity, software issues,
                             booting problems, and hardware faults in modern Smart and Android TVs.</p>
                     </div>
 
                     <div
-                        class="bg-white rounded-[2rem] p-8 soft-shadow border border-theme-300/40 hover:border-theme-accent transition-all group">
+                        class="card-30 rounded-3xl p-24px soft-shadow hover:border-[#F97316] transition-all group">
                         <div
-                            class="w-16 h-16 bg-theme-100 rounded-2xl flex items-center justify-center mb-6 text-theme-700 group-hover:bg-theme-700 group-hover:text-theme-accent transition-colors">
+                            class="w-16 h-16 bg-[#2E1F47] border border-[#C6A75E] rounded-2xl flex items-center justify-center mb-16px text-[#C6A75E] group-hover:bg-[#F97316] group-hover:text-white transition-colors">
                             <i class="ph-fill ph-speaker-high text-3xl"></i>
                         </div>
-                        <h3 class="text-xl font-bold text-theme-900 mb-3">Audio / Sound Diagnosis</h3>
-                        <p class="text-theme-800 text-sm leading-relaxed">Expert diagnosis of "Picture but no sound"
+                        <h3 class="ds-label text-[#E8DCC8] mb-8px">Audio Diagnosis</h3>
+                        <p class="ds-body text-[#E8DCC8]/85">Expert diagnosis of "Picture but no sound"
                             issues, distorted audio, or internal speaker failures.</p>
                     </div>
 
                     <div
-                        class="bg-white rounded-[2rem] p-8 soft-shadow border border-theme-300/40 hover:border-theme-accent transition-all group">
+                        class="card-30 rounded-3xl p-24px soft-shadow hover:border-[#F97316] transition-all group">
                         <div
-                            class="w-16 h-16 bg-theme-100 rounded-2xl flex items-center justify-center mb-6 text-theme-700 group-hover:bg-theme-700 group-hover:text-theme-accent transition-colors">
+                            class="w-16 h-16 bg-[#2E1F47] border border-[#C6A75E] rounded-2xl flex items-center justify-center mb-16px text-[#C6A75E] group-hover:bg-[#F97316] group-hover:text-white transition-colors">
                             <i class="ph-fill ph-power text-3xl"></i>
                         </div>
-                        <h3 class="text-xl font-bold text-theme-900 mb-3">Power Problem Diagnosis</h3>
-                        <p class="text-theme-800 text-sm leading-relaxed">Assistance when your TV won't turn on,
+                        <h3 class="ds-label text-[#E8DCC8] mb-8px">Power Diagnosis</h3>
+                        <p class="ds-body text-[#E8DCC8]/85">Assistance when your TV won't turn on,
                             randomly restarts, or has a suspected dead power supply board.</p>
                     </div>
 
                     <div
-                        class="bg-white rounded-[2rem] p-8 soft-shadow border border-theme-300/40 hover:border-theme-accent transition-all group">
+                        class="card-30 rounded-3xl p-24px soft-shadow hover:border-[#F97316] transition-all group">
                         <div
-                            class="w-16 h-16 bg-theme-100 rounded-2xl flex items-center justify-center mb-6 text-theme-700 group-hover:bg-theme-700 group-hover:text-theme-accent transition-colors">
+                            class="w-16 h-16 bg-[#2E1F47] border border-[#C6A75E] rounded-2xl flex items-center justify-center mb-16px text-[#C6A75E] group-hover:bg-[#F97316] group-hover:text-white transition-colors">
                             <i class="ph-fill ph-sun text-3xl"></i>
                         </div>
-                        <h3 class="text-xl font-bold text-theme-900 mb-3">Backlight Problem Repair</h3>
-                        <p class="text-theme-800 text-sm leading-relaxed">Fixing "Sound but no picture" or very dark
+                        <h3 class="ds-label text-[#E8DCC8] mb-8px">Backlight Repair</h3>
+                        <p class="ds-body text-[#E8DCC8]/85">Fixing "Sound but no picture" or very dark
                             display issues, which are often caused by faulty LED backlights.</p>
                     </div>
 
                     <div
-                        class="bg-white rounded-[2rem] p-8 soft-shadow border border-theme-300/40 hover:border-theme-accent transition-all group">
+                        class="card-30 rounded-3xl p-24px soft-shadow hover:border-[#F97316] transition-all group">
                         <div
-                            class="w-16 h-16 bg-theme-100 rounded-2xl flex items-center justify-center mb-6 text-theme-700 group-hover:bg-theme-700 group-hover:text-theme-accent transition-colors">
+                            class="w-16 h-16 bg-[#2E1F47] border border-[#C6A75E] rounded-2xl flex items-center justify-center mb-16px text-[#C6A75E] group-hover:bg-[#F97316] group-hover:text-white transition-colors">
                             <i class="ph-fill ph-plugs text-3xl"></i>
                         </div>
-                        <h3 class="text-xl font-bold text-theme-900 mb-3">HDMI / Input Issues</h3>
-                        <p class="text-theme-800 text-sm leading-relaxed">Diagnosis and repair of broken HDMI ports,
+                        <h3 class="ds-label text-[#E8DCC8] mb-8px">HDMI / Input Issues</h3>
+                        <p class="ds-body text-[#E8DCC8]/85">Diagnosis and repair of broken HDMI ports,
                             signal not detected errors, and other input/output board issues.</p>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- BRANDS SECTION -->
         <section id="brands"
-            class="py-20 bg-theme-900 text-theme-100 rounded-[3rem] md:rounded-[5rem] mx-2 md:mx-6 mb-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">Brands We Repair</h2>
-                <p class="text-theme-300 mb-12 max-w-2xl mx-auto text-lg">Independent repair service for TVs from major
+            class="py-48px surface-30 rounded-3xl mx-16px md:mx-24px mb-32px scroll-reveal">
+            <div class="max-w-7xl mx-auto px-16px sm:px-24px lg:px-32px text-center">
+                <h2 class="ds-headline text-[#E8DCC8] mb-16px">Brands</h2>
+                <p class="ds-body text-[#E8DCC8]/90 mb-32px max-w-3xl mx-auto">Independent repair service for TVs from major
                     brands. Brand names are used solely for identification of the compatible devices we service.</p>
 
-                <div class="flex flex-wrap justify-center gap-4 md:gap-6">
+                <div class="flex flex-wrap justify-center gap-16px">
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">Sony</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">Sony</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">Samsung</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">Samsung</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">LG</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">LG</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">Philips</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">Philips</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">OnePlus</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">OnePlus</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">TCL</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">TCL</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">Mi
-                        / Xiaomi</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">Mi / Xiaomi</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">Panasonic</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">Panasonic</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">Haier</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">Haier</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">Vu</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">Vu</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">Hisense</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">Hisense</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">Acer</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">Acer</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">Toshiba</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">Toshiba</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">Motorola</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">Motorola</span>
                     <span
-                        class="px-6 py-3 bg-theme-800 border border-theme-700 hover:border-theme-accent transition-colors text-white font-medium rounded-full shadow-sm text-lg">Realme</span>
+                        class="px-24px py-8px bg-[#1F2A44] border border-[#C6A75E] hover:border-[#F97316] transition-colors text-[#E8DCC8] rounded-2xl ds-label">Realme</span>
                 </div>
-                <p class="mt-10 text-sm text-theme-300 italic max-w-2xl mx-auto border-t border-theme-800 pt-6">And
+                <p class="mt-24px ds-label text-[#C6A75E] max-w-3xl mx-auto border-t border-[#C6A75E]/30 pt-16px">And
                     other compatible TV brands depending on parts availability.</p>
             </div>
         </section>
 
+        <!-- GALLERY SECTION -->
         <section id="gallery"
-            class="py-20 bg-theme-100 rounded-[3rem] md:rounded-[5rem] mx-2 md:mx-6 my-20 border border-theme-300/30">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center mb-16">
-                    <span class="text-theme-700 font-bold tracking-wider uppercase text-sm mb-2 block">Our
-                        Workspace</span>
-                    <h2 class="text-3xl md:text-5xl font-extrabold text-theme-900">Service Gallery</h2>
-                    <p class="text-theme-800 text-lg mt-4 max-w-2xl mx-auto">A glimpse into our service center, expert
+            class="py-48px surface-30 rounded-3xl mx-16px md:mx-24px my-32px scroll-reveal">
+            <div class="max-w-7xl mx-auto px-16px sm:px-24px lg:px-32px">
+                <div class="text-center mb-32px">
+                    <span class="ds-label text-[#C6A75E] uppercase mb-8px block">Our Workspace</span>
+                    <h2 class="ds-headline text-[#E8DCC8]">Gallery</h2>
+                    <p class="ds-body text-[#E8DCC8]/90 mt-16px max-w-3xl mx-auto">A glimpse into our service center, expert
                         diagnosis process, and completed repairs.</p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-24px">
                     <div
-                        class="aspect-square bg-white rounded-3xl overflow-hidden flex items-center justify-center border border-theme-300/60 soft-shadow group">
+                        class="aspect-square bg-[#1F2A44] rounded-3xl overflow-hidden flex items-center justify-center border-2 border-[#C6A75E] soft-shadow group">
                         <img src="assets/1.jpeg" alt="TV Repair Work"
                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                     </div>
 
                     <div
-                        class="aspect-square bg-white rounded-3xl overflow-hidden flex items-center justify-center border border-theme-300/60 soft-shadow group">
+                        class="aspect-square bg-[#1F2A44] rounded-3xl overflow-hidden flex items-center justify-center border-2 border-[#C6A75E] soft-shadow group">
                         <img src="assets/2.jpeg" alt="TV Repair Work"
                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                     </div>
 
                     <div
-                        class="aspect-square bg-white rounded-3xl overflow-hidden flex items-center justify-center border border-theme-300/60 soft-shadow group">
+                        class="aspect-square bg-[#1F2A44] rounded-3xl overflow-hidden flex items-center justify-center border-2 border-[#C6A75E] soft-shadow group">
                         <img src="assets/3.jpeg" alt="TV Repair Work"
                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                     </div>
 
                     <div
-                        class="aspect-square bg-theme-700 rounded-3xl overflow-hidden flex items-center justify-center soft-shadow group text-white border border-theme-300/60">
+                        class="aspect-square bg-[#1F2A44] rounded-3xl overflow-hidden flex items-center justify-center soft-shadow group border-2 border-[#C6A75E]">
                         <img src="assets/4.jpeg" alt="TV Repair Work"
                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                     </div>
@@ -692,65 +820,59 @@
             </div>
         </section>
 
-        <section id="contact" class="py-20 bg-[#F8F7F4] relative">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="text-theme-700 font-bold tracking-wider uppercase text-sm mb-2 block">Get In
-                        Touch</span>
-                    <h2 class="text-3xl md:text-5xl font-extrabold text-theme-900 mb-6">Contact NO.1 TV REPAIR IN NOIDA
-                    </h2>
-                    <p class="text-theme-800 text-lg">Reach out for professional TV diagnosis. Call directly or fill out
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="py-48px relative scroll-reveal">
+            <div class="max-w-7xl mx-auto px-16px sm:px-24px lg:px-32px">
+                <div class="text-center max-w-4xl mx-auto mb-32px">
+                    <span class="ds-label text-[#C6A75E] uppercase mb-8px block">Get In Touch</span>
+                    <h2 class="ds-headline text-[#E8DCC8] mb-16px">Contact</h2>
+                    <p class="ds-body text-[#E8DCC8]/90">Reach out for professional TV diagnosis. Call directly or fill out
                         the simple enquiry form below.</p>
                 </div>
 
                 <div
-                    class="grid grid-cols-1 lg:grid-cols-5 gap-0 bg-white rounded-[2rem] md:rounded-[3rem] soft-shadow overflow-hidden border border-theme-300/50">
+                    class="grid grid-cols-1 lg:grid-cols-5 gap-0 surface-30 rounded-3xl soft-shadow overflow-hidden">
                     <div
-                        class="lg:col-span-2 bg-theme-900 text-white p-6 sm:p-10 md:p-16 flex flex-col justify-between relative overflow-hidden min-w-0">
-                        <div
-                            class="absolute -right-20 -bottom-20 w-64 h-64 bg-theme-700 rounded-full blur-3xl opacity-40">
-                        </div>
-
+                        class="lg:col-span-2 bg-[#1F2A44] text-[#E8DCC8] p-24px md:p-32px flex flex-col justify-between relative overflow-hidden min-w-0 border-b lg:border-b-0 lg:border-r border-[#C6A75E]/30">
                         <div class="relative z-10 min-w-0">
-                            <h3 class="text-3xl font-bold mb-10 text-theme-300">Contact Info</h3>
+                            <h3 class="ds-body font-bold mb-24px text-[#C6A75E]">Contact Info</h3>
 
-                            <div class="space-y-10">
-                                <div class="flex items-start gap-5 group">
+                            <div class="space-y-24px">
+                                <div class="flex items-start gap-16px group">
                                     <div
-                                        class="bg-theme-800 p-4 rounded-2xl shrink-0 group-hover:bg-theme-700 transition-colors">
-                                        <i class="ph-fill ph-phone text-2xl text-theme-accent"></i>
+                                        class="bg-[#2E1F47] border border-[#C6A75E] p-16px rounded-2xl shrink-0">
+                                        <i class="ph-fill ph-phone text-2xl text-[#F97316]"></i>
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-xs text-theme-300 mb-1 uppercase tracking-wider font-semibold">
+                                        <p class="ds-label text-[#C6A75E] mb-8px uppercase">
                                             Phone & WhatsApp</p>
                                         <a href="tel:+918743986712"
-                                            class="text-xl sm:text-2xl font-bold hover:text-theme-accent transition-colors">+91
-                                            8743986712</a>
+                                            class="ds-label hover:text-[#F97316] transition-colors">+91 8743986712</a>
                                     </div>
                                 </div>
 
-                                <div class="flex items-start gap-5 group">
+                                <div class="flex items-start gap-16px group">
                                     <div
-                                        class="bg-theme-800 p-4 rounded-2xl shrink-0 group-hover:bg-theme-700 transition-colors">
-                                        <i class="ph-fill ph-envelope-simple text-2xl text-theme-accent"></i>
+                                        class="bg-[#2E1F47] border border-[#C6A75E] p-16px rounded-2xl shrink-0">
+                                        <i class="ph-fill ph-envelope-simple text-2xl text-[#F97316]"></i>
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-xs text-theme-300 mb-1 uppercase tracking-wider font-semibold">
+                                        <p class="ds-label text-[#C6A75E] mb-8px uppercase">
                                             Email</p>
                                         <a href="mailto:no1tvrepairservice@gmail.com"
-                                            class="text-base sm:text-lg font-medium hover:text-theme-accent transition-colors break-all">no1tvrepairservice@gmail.com</a>
+                                            class="ds-label hover:text-[#F97316] transition-colors break-all">no1tvrepairservice@gmail.com</a>
                                     </div>
                                 </div>
 
-                                <div class="flex items-start gap-5 group">
+                                <div class="flex items-start gap-16px group">
                                     <div
-                                        class="bg-theme-800 p-4 rounded-2xl shrink-0 group-hover:bg-theme-700 transition-colors">
-                                        <i class="ph-fill ph-map-pin text-2xl text-theme-accent"></i>
+                                        class="bg-[#2E1F47] border border-[#C6A75E] p-16px rounded-2xl shrink-0">
+                                        <i class="ph-fill ph-map-pin text-2xl text-[#F97316]"></i>
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-xs text-theme-300 mb-1 uppercase tracking-wider font-semibold">
+                                        <p class="ds-label text-[#C6A75E] mb-8px uppercase">
                                             Address</p>
-                                        <p class="text-base sm:text-lg font-medium leading-relaxed">
+                                        <p class="ds-label leading-relaxed">
                                             Pragati Vihar, Khora Colony,<br>
                                             Ghaziabad - 201307,<br>
                                             NOIDA SEC-62,<br>
@@ -762,36 +884,36 @@
                         </div>
                     </div>
 
-                    <div class="lg:col-span-3 p-6 sm:p-10 md:p-16 min-w-0">
-                        <h3 class="text-2xl font-bold mb-8 text-theme-900">Request a Callback</h3>
+                    <div class="lg:col-span-3 p-24px md:p-32px min-w-0">
+                        <h3 class="ds-body font-bold mb-24px text-[#E8DCC8]">Request a Callback</h3>
 
-                        <form id="whatsappForm" class="space-y-6">
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <form id="whatsappForm" class="space-y-24px">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-16px">
                                 <div>
-                                    <label class="block text-sm font-semibold text-theme-900 mb-2">Full Name</label>
+                                    <label class="block ds-label text-[#E8DCC8] mb-8px">Full Name</label>
                                     <input type="text" id="wa_name" required
-                                        class="w-full bg-theme-50 px-5 py-4 rounded-xl border border-theme-300/60 focus:ring-2 focus:ring-theme-700 outline-none"
+                                        class="w-full bg-[#1F2A44] text-[#E8DCC8] ds-label px-16px py-16px rounded-2xl border border-[#C6A75E] focus:ring-2 focus:ring-[#F97316] outline-none"
                                         placeholder="John Doe">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-semibold text-theme-900 mb-2">Phone Number</label>
+                                    <label class="block ds-label text-[#E8DCC8] mb-8px">Phone Number</label>
                                     <input type="tel" id="wa_phone" pattern="[0-9]{10}"
                                         title="Valid 10-digit phone number" required
-                                        class="w-full bg-theme-50 px-5 py-4 rounded-xl border border-theme-300/60 focus:ring-2 focus:ring-theme-700 outline-none"
+                                        class="w-full bg-[#1F2A44] text-[#E8DCC8] ds-label px-16px py-16px rounded-2xl border border-[#C6A75E] focus:ring-2 focus:ring-[#F97316] outline-none"
                                         placeholder="10-digit number">
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-16px">
                                 <div>
-                                    <label class="block text-sm font-semibold text-theme-900 mb-2">TV Brand</label>
+                                    <label class="block ds-label text-[#E8DCC8] mb-8px">TV Brand</label>
                                     <input type="text" id="wa_brand" placeholder="e.g. Sony, LG"
-                                        class="w-full bg-theme-50 px-5 py-4 rounded-xl border border-theme-300/60 focus:ring-2 focus:ring-theme-700 outline-none">
+                                        class="w-full bg-[#1F2A44] text-[#E8DCC8] ds-label px-16px py-16px rounded-2xl border border-[#C6A75E] focus:ring-2 focus:ring-[#F97316] outline-none">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-semibold text-theme-900 mb-2">TV Type</label>
+                                    <label class="block ds-label text-[#E8DCC8] mb-8px">TV Type</label>
                                     <select id="wa_type"
-                                        class="w-full bg-theme-50 px-5 py-4 rounded-xl border border-theme-300/60 focus:ring-2 focus:ring-theme-700 outline-none appearance-none">
+                                        class="w-full bg-[#1F2A44] text-[#E8DCC8] ds-label px-16px py-16px rounded-2xl border border-[#C6A75E] focus:ring-2 focus:ring-[#F97316] outline-none appearance-none">
                                         <option>LED</option>
                                         <option>LCD</option>
                                         <option>Smart TV</option>
@@ -801,20 +923,20 @@
                             </div>
 
                             <div>
-                                <label class="block text-sm font-semibold text-theme-900 mb-2">Describe the
+                                <label class="block ds-label text-[#E8DCC8] mb-8px">Describe the
                                     Problem</label>
-                                <textarea id="wa_problem" rows="4" required
-                                    class="w-full bg-theme-50 px-5 py-4 rounded-xl border border-theme-300/60 focus:ring-2 focus:ring-theme-700 outline-none resize-none"
+                                <textarea id="wa_problem" rows="3" required
+                                    class="w-full bg-[#1F2A44] text-[#E8DCC8] ds-label px-16px py-16px rounded-2xl border border-[#C6A75E] focus:ring-2 focus:ring-[#F97316] outline-none resize-none"
                                     placeholder="e.g. TV not turning on..."></textarea>
                             </div>
 
-                            <div class="pt-4">
-                                <button type="submit"
-                                    class="w-full bg-theme-700 hover:bg-theme-900 text-white font-bold py-4 px-6 rounded-xl transition-all shadow-md transform hover:-translate-y-1 flex items-center justify-center">
-                                    BOOK YOUR SLOT ON WHATSAPP <i
-                                        class="ph-fill ph-arrow-right text-lg ml-2 text-theme-accent"></i>
+                            <div class="pt-8px">
+                                <button type="submit" id="waSubmitBtn"
+                                    class="btn-micro btn-cta-10 w-full py-16px px-24px rounded-2xl ds-label flex items-center justify-center gap-8px">
+                                    <span>BOOK YOUR SLOT ON WHATSAPP</span> <i
+                                        class="ph-fill ph-arrow-right"></i>
                                 </button>
-                                <p class="text-xs text-theme-800 mt-4 text-center max-w-md mx-auto">By submitting, you
+                                <p class="ds-label text-[#E8DCC8]/75 mt-16px text-center">By submitting, you
                                     agree to our Terms & Conditions.</p>
                             </div>
                         </form>
@@ -824,62 +946,60 @@
         </section>
     </main>
 
-    <footer class="bg-theme-900 text-theme-100 pt-16 pb-12 rounded-t-[3rem] md:rounded-t-[5rem]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-[#1F2A44] text-[#E8DCC8] pt-32px pb-24px border-t border-[#C6A75E]/30">
+        <div class="max-w-7xl mx-auto px-16px sm:px-24px lg:px-32px">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-24px mb-32px">
                 <div class="lg:col-span-1 min-w-0">
-                    <h3 class="text-2xl font-extrabold text-white mb-4">NO.1 TV REPAIR IN NOIDA</h3>
-                    <p class="text-sm text-theme-300 mb-6 leading-relaxed">Independent LCD, LED & Smart TV Repair
+                    <h3 class="ds-label text-[#C6A75E] mb-16px">NO.1 TV REPAIR IN NOIDA</h3>
+                    <p class="ds-label text-[#E8DCC8]/85 mb-16px">Independent LCD, LED & Smart TV Repair
                         Service in Ghaziabad and NOIDA SEC-62.</p>
-                    <div class="space-y-3 text-sm font-medium">
-                        <p class="flex items-center gap-3"><i class="ph-fill ph-phone text-xl text-theme-accent"></i>
-                            +91
-                            8743986712</p>
-                        <p class="flex items-center gap-3"><i
-                                class="ph-fill ph-whatsapp-logo text-xl text-theme-accent"></i> +91 8743986712</p>
-                        <p class="flex items-center gap-3 break-all"><i
-                                class="ph-fill ph-envelope-simple text-xl text-theme-accent shrink-0"></i>
+                    <div class="space-y-8px ds-label">
+                        <p class="flex items-center gap-8px"><i class="ph-fill ph-phone text-[#F97316]"></i>
+                            +91 8743986712</p>
+                        <p class="flex items-center gap-8px"><i
+                                class="ph-fill ph-whatsapp-logo text-[#F97316]"></i> +91 8743986712</p>
+                        <p class="flex items-center gap-8px break-all"><i
+                                class="ph-fill ph-envelope-simple text-[#F97316] shrink-0"></i>
                             no1tvrepairservice@gmail.com</p>
                     </div>
                 </div>
 
                 <div>
-                    <h4 class="text-white font-bold mb-6 text-lg">Useful Pages</h4>
-                    <ul class="space-y-3 text-sm font-medium text-theme-300">
-                        <li><a href="service-process.html" class="hover:text-theme-accent transition-colors">Service
+                    <h4 class="text-[#C6A75E] ds-label mb-16px">Useful Pages</h4>
+                    <ul class="space-y-8px ds-label text-[#E8DCC8]/85">
+                        <li><a href="service-process.html" class="hover:text-[#F97316] transition-colors">Service
                                 Process</a></li>
-                        <li><a href="warranty-policy.html" class="hover:text-theme-accent transition-colors">Warranty
+                        <li><a href="warranty-policy.html" class="hover:text-[#F97316] transition-colors">Warranty
                                 Policy</a></li>
-                        <li><a href="faq.html" class="hover:text-theme-accent transition-colors">TV Repair FAQ</a></li>
-                        <li><a href="content-policy.html" class="hover:text-theme-accent transition-colors">Content
+                        <li><a href="faq.html" class="hover:text-[#F97316] transition-colors">TV Repair FAQ</a></li>
+                        <li><a href="content-policy.html" class="hover:text-[#F97316] transition-colors">Content
                                 Policy</a>
                         </li>
                     </ul>
                 </div>
 
                 <div>
-                    <h4 class="text-white font-bold mb-6 text-lg">Legal</h4>
-                    <ul class="space-y-3 text-sm font-medium text-theme-300">
-                        <li><a href="privacy-policy.html" class="hover:text-theme-accent transition-colors">Privacy
+                    <h4 class="text-[#C6A75E] ds-label mb-16px">Legal</h4>
+                    <ul class="space-y-8px ds-label text-[#E8DCC8]/85">
+                        <li><a href="privacy-policy.html" class="hover:text-[#F97316] transition-colors">Privacy
                                 Policy</a>
                         </li>
-                        <li><a href="terms-and-conditions.html" class="hover:text-theme-accent transition-colors">Terms
-                                &
-                                Conditions</a></li>
-                        <li><a href="disclaimer.html" class="hover:text-theme-accent transition-colors">Disclaimer</a>
+                        <li><a href="terms-and-conditions.html" class="hover:text-[#F97316] transition-colors">Terms
+                                & Conditions</a></li>
+                        <li><a href="disclaimer.html" class="hover:text-[#F97316] transition-colors">Disclaimer</a>
                         </li>
                         <li><a href="cancellation-refund.html"
-                                class="hover:text-theme-accent transition-colors">Cancellation &
-                                Refund</a></li>
+                                class="hover:text-[#F97316] transition-colors">Cancellation & Refund</a></li>
                         <li><a href="accessibility.html"
-                                class="hover:text-theme-accent transition-colors">Accessibility</a>
+                                class="hover:text-[#F97316] transition-colors">Accessibility</a>
                         </li>
                     </ul>
                 </div>
 
                 <div>
-                    <h4 class="text-white font-bold mb-6 text-lg">Location</h4>
-                    <p class="text-sm leading-relaxed text-theme-300 font-medium">
+                    <h4 class="text-[#C6A75E] ds-label mb-16px">Location</h4>
+                    <p class="ds-label leading-relaxed text-[#E8DCC8]/85">
                         Pragati Vihar, Khora Colony,<br>
                         Ghaziabad - 201307,<br>
                         NOIDA SEC-62,<br>
@@ -888,10 +1008,10 @@
                 </div>
             </div>
 
-            <div class="border-t border-theme-800 pt-8 pb-6">
+            <div class="border-t border-[#C6A75E]/30 pt-24px pb-16px">
                 <div
-                    class="bg-theme-800 p-6 rounded-[1.5rem] text-sm text-theme-300 leading-relaxed text-center shadow-inner">
-                    <strong class="text-white block mb-2">IMPORTANT DISCLAIMER:</strong> Brand names and trademarks are
+                    class="bg-[#2E1F47] border border-[#C6A75E]/40 p-24px rounded-3xl ds-label text-[#E8DCC8]/90 text-center">
+                    <strong class="text-[#C6A75E] block mb-8px">IMPORTANT DISCLAIMER:</strong> Brand names and trademarks are
                     used only to identify the devices and services we repair. NO.1 TV REPAIR IN NOIDA is an independent
                     repair
                     service and is not affiliated with, sponsored by, or endorsed by the respective manufacturers unless
@@ -901,32 +1021,62 @@
                 </div>
             </div>
 
-            <div class="text-center text-sm text-theme-300/70 font-medium">
+            <div class="text-center ds-label text-[#E8DCC8]/75">
                 &copy; 2026 NO.1 TV REPAIR IN NOIDA. All rights reserved.
             </div>
         </div>
     </footer>
 
-    <div class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 flex flex-col gap-3 z-50">
+    <!-- Floating Action Buttons -->
+    <div class="fixed bottom-16px right-16px flex flex-col gap-16px z-50">
         <a href="https://wa.me/918743986712" target="_blank" rel="noopener noreferrer"
-            class="w-12 h-12 sm:w-14 sm:h-14 bg-[#25D366] text-white rounded-full shadow-lg flex items-center justify-center hover:bg-[#1ebe5c] transition-transform hover:scale-110 focus:outline-none"
+            class="btn-micro btn-secondary-30 w-16 h-16 rounded-full shadow-lg flex items-center justify-center focus:outline-none"
             aria-label="Chat on WhatsApp">
-            <i class="ph-fill ph-whatsapp-logo text-2xl sm:text-3xl"></i>
+            <i class="ph-fill ph-whatsapp-logo text-3xl text-[#C6A75E]"></i>
         </a>
         <a href="tel:+918743986712"
-            class="w-12 h-12 sm:w-14 sm:h-14 bg-theme-accent text-theme-900 rounded-full shadow-lg flex items-center justify-center hover:bg-[#d18219] transition-transform hover:scale-110 focus:outline-none"
+            class="btn-micro btn-cta-10 w-16 h-16 rounded-full shadow-lg flex items-center justify-center focus:outline-none"
             aria-label="Call Now">
-            <i class="ph-fill ph-phone text-2xl sm:text-3xl"></i>
+            <i class="ph-fill ph-phone text-3xl"></i>
         </a>
     </div>
 
     <script>
+        /* ================= 7. MICRO INTERACTIONS (SUCCESS STATE FOR ALL BUTTONS) ================= */
+        function attachButtonMicroInteractions() {
+            document.querySelectorAll('.btn-micro, button, a.call-btn, a.whatsapp-btn').forEach(btn => {
+                if (btn.dataset.microBound) return;
+                btn.dataset.microBound = 'true';
+                btn.classList.add('btn-micro');
+
+                btn.addEventListener('click', function () {
+                    if (this.type === 'submit' || this.id === 'mobile-menu-btn') return;
+                    const originalHTML = this.innerHTML;
+                    this.classList.add('is-success');
+                    if (this.textContent.trim().length > 0 && !this.querySelector('i:only-child')) {
+                        this.innerHTML = `<i class="ph-bold ph-check-circle"></i> Done`;
+                    }
+                    setTimeout(() => {
+                        this.classList.remove('is-success');
+                        if (this.innerHTML.includes('Done')) {
+                            this.innerHTML = originalHTML;
+                        }
+                    }, 1200);
+                });
+            });
+        }
+
         function toggleMenu() {
             document.getElementById('mobile-menu').classList.toggle('hidden');
         }
 
         document.getElementById('whatsappForm').addEventListener('submit', function (e) {
             e.preventDefault();
+
+            const submitBtn = document.getElementById('waSubmitBtn');
+            const originalHTML = submitBtn.innerHTML;
+            submitBtn.classList.add('is-success');
+            submitBtn.innerHTML = `<i class="ph-bold ph-check-circle"></i> Opening WhatsApp...`;
 
             const name = document.getElementById('wa_name').value.trim();
             const phone = document.getElementById('wa_phone').value.trim();
@@ -944,8 +1094,164 @@
 *Problem:* ${problem}`;
             const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 
-            window.open(whatsappUrl, '_blank');
+            setTimeout(() => {
+                window.open(whatsappUrl, '_blank');
+                submitBtn.classList.remove('is-success');
+                submitBtn.innerHTML = originalHTML;
+            }, 600);
         });
+
+        /* ================= 5. THREE.JS 3D GLASS-CARD HERO ================= */
+        function initThreeHero() {
+            const canvas = document.getElementById('three-hero-canvas');
+            const heroSection = document.getElementById('hero-section');
+            if (!canvas || !heroSection || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, heroSection.clientWidth / heroSection.clientHeight, 0.1, 100);
+            camera.position.z = 7;
+
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            renderer.setSize(heroSection.clientWidth, heroSection.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Lighting matching brand colors (Soft Gold, Deep Violet, Warm Beige)
+            const ambientLight = new THREE.AmbientLight(0xE8DCC8, 0.8);
+            scene.add(ambientLight);
+
+            const pointLight1 = new THREE.PointLight(0xC6A75E, 2.2, 20);
+            pointLight1.position.set(4, 3, 4);
+            scene.add(pointLight1);
+
+            const pointLight2 = new THREE.PointLight(0xF97316, 1.8, 20);
+            pointLight2.position.set(-4, -3, 3);
+            scene.add(pointLight2);
+
+            // 3D Glass Card Group
+            const cardGroup = new THREE.Group();
+            scene.add(cardGroup);
+
+            // Glass Panel Geometry
+            const cardGeo = new THREE.BoxGeometry(4.4, 2.7, 0.14);
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0x2E1F47,
+                metalness: 0.1,
+                roughness: 0.15,
+                transmission: 0.72,
+                transparent: true,
+                opacity: 0.55,
+                reflectivity: 0.9,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.1
+            });
+            const glassCard = new THREE.Mesh(cardGeo, glassMat);
+            cardGroup.add(glassCard);
+
+            // Soft Gold Wireframe Rim on Glass Card
+            const edgesGeo = new THREE.EdgesGeometry(cardGeo);
+            const edgesMat = new THREE.LineBasicMaterial({ color: 0xC6A75E, transparent: true, opacity: 0.7 });
+            const cardEdges = new THREE.LineSegments(edgesGeo, edgesMat);
+            glassCard.add(cardEdges);
+
+            // Floating Accent Glass Orbs
+            const orbGeo = new THREE.IcosahedronGeometry(0.45, 2);
+            const orbMat = new THREE.MeshPhysicalMaterial({
+                color: 0xC6A75E,
+                roughness: 0.2,
+                metalness: 0.6,
+                transparent: true,
+                opacity: 0.6
+            });
+            const orb1 = new THREE.Mesh(orbGeo, orbMat);
+            orb1.position.set(2.4, 1.4, -0.8);
+            cardGroup.add(orb1);
+
+            const orb2 = new THREE.Mesh(orbGeo, orbMat);
+            orb2.scale.set(0.65, 0.65, 0.65);
+            orb2.position.set(-2.3, -1.3, 0.6);
+            cardGroup.add(orb2);
+
+            // Cursor Parallax Tracking
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+
+            window.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            window.addEventListener('resize', () => {
+                if (!heroSection) return;
+                camera.aspect = heroSection.clientWidth / heroSection.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(heroSection.clientWidth, heroSection.clientHeight);
+            });
+
+            const clock = new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                const elapsed = clock.getElapsedTime();
+
+                targetX += (mouseX - targetX) * 0.06;
+                targetY += (mouseY - targetY) * 0.06;
+
+                cardGroup.rotation.y = targetX * 0.45 + Math.sin(elapsed * 0.5) * 0.08;
+                cardGroup.rotation.x = -targetY * 0.35 + Math.cos(elapsed * 0.4) * 0.06;
+                cardGroup.position.y = Math.sin(elapsed * 1.1) * 0.12;
+
+                orb1.rotation.y = elapsed * 0.6;
+                orb2.rotation.x = elapsed * 0.8;
+
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        /* ================= 6. GSAP SCROLLTRIGGER (NIGHT TO DAY TRANSITION) ================= */
+        function initGSAPNightToDay() {
+            if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Cinematic Scroll Transition from Dusk/Night Navy (#1F2A44) to Warm Daylight Beige (#E8DCC8)
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: document.body,
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 0.8
+                }
+            });
+
+            tl.to(document.documentElement, {
+                "--sky-bg": "#2B3759",
+                duration: 0.35
+            })
+            .to(document.documentElement, {
+                "--sky-bg": "#6B6B7A",
+                duration: 0.35
+            })
+            .to(document.documentElement, {
+                "--sky-bg": "#C8B89E",
+                duration: 0.3
+            });
+
+            // Smooth entrance animations for sections
+            gsap.utils.toArray('.scroll-reveal').forEach((section) => {
+                gsap.from(section, {
+                    y: 32,
+                    opacity: 0.85,
+                    duration: 0.8,
+                    ease: "power2.out",
+                    scrollTrigger: {
+                        trigger: section,
+                        start: "top 88%",
+                        toggleActions: "play none none reverse"
+                    }
+                });
+            });
+        }
 
         document.addEventListener('DOMContentLoaded', function () {
             var heroVideo = document.getElementById('shopHeroVideo');
@@ -955,6 +1261,10 @@
                     console.log("Autoplay prevented by browser, waiting for user interaction.");
                 });
             }
+
+            initThreeHero();
+            initGSAPNightToDay();
+            attachButtonMicroInteractions();
         });
 
         const citiesData = [
@@ -984,7 +1294,7 @@
 
         function renderCards(list) {
             if (!list.length) {
-                cardsWrapper.innerHTML = `<p style="padding: 16px; color: #25383A;">No matching city found.</p>`;
+                cardsWrapper.innerHTML = `<p class="ds-label" style="padding: 16px; color: #E8DCC8;">No matching city found.</p>`;
                 return;
             }
 
@@ -1000,14 +1310,14 @@
               </p>
             </div>
             <div class="actions" onclick="event.stopPropagation()">
-              <a href="tel:${item.phone}" class="call-btn"><i class="ph-fill ph-phone"></i> Call</a>
+              <a href="tel:${item.phone}" class="call-btn btn-micro"><i class="ph-fill ph-phone"></i> Call</a>
               <a
                 href="https://wa.me/${item.whatsapp}?text=${encodeURIComponent(
                         `Hello, I need TV Repair Service in ${item.city}`
                     )}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="whatsapp-btn"
+                class="whatsapp-btn btn-micro"
               >
                 WhatsApp
               </a>
@@ -1016,6 +1326,8 @@
         `
                 )
                 .join("");
+
+            attachButtonMicroInteractions();
         }
 
         function filterData() {
